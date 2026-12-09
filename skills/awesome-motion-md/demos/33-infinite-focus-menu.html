@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33 · Infinite focus menu · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  :root { --fm-ink: var(--ink); --fm-accent: var(--accent); --fm-row: clamp(56px, 13vh, 104px); --fm-arrow: clamp(56px, 7vw, 104px); }
+  html, body { height: 100%; overflow: hidden; }
+  .top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; padding: 20px clamp(16px, 3vw, 36px);
+    font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .top b { font: 700 16px var(--font-sans); letter-spacing: -.02em; text-transform: none; }
+  .top b i { font: 400 18px var(--font-serif); }
+  .top span { color: var(--muted); }
+
+  .index { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 27vw); gap: 4vw; height: 100vh; padding: 0 clamp(16px, 3vw, 36px); }
+
+  /* The list: rows are absolutely placed by JS around the focus line (the vertical centre) */
+  .focus-menu { position: relative; height: 100%; overflow: hidden; cursor: grab; touch-action: none; outline: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .focus-menu.is-dragging { cursor: grabbing; }
+  .focus-menu__row { position: absolute; left: 0; top: 50%; display: flex; align-items: baseline; gap: 18px; height: var(--fm-row); margin-top: calc(var(--fm-row) / -2);
+    color: var(--fm-ink); text-decoration: none; white-space: nowrap; will-change: transform, opacity; -webkit-user-drag: none; user-select: none; }
+  .focus-menu__title { font-size: calc(var(--fm-row) * .8); font-weight: 600; letter-spacing: -.05em; line-height: 1.2; transition: translate .5s var(--ease-out); }
+  .focus-menu__row:is(:hover, .is-hover):not(.is-active) .focus-menu__title { translate: 14px 0; }
+  .focus-menu__num { font: 11px var(--font-mono); letter-spacing: .04em; opacity: 0; transition: opacity .3s; }
+  .focus-menu__row.is-active .focus-menu__num { opacity: .6; }
+  .focus-menu__row:focus-visible { outline: none; }
+  .focus-menu__row:focus-visible .focus-menu__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+  .focus-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); pointer-events: none; }
+  .focus-arrow { position: absolute; left: 0; top: 50%; translate: 0 -50%; font-size: calc(var(--fm-row) * .62); line-height: 1; color: var(--fm-accent); pointer-events: none; font-weight: 500; }
+
+  /* Preview of the focused row */
+  .preview { align-self: center; display: grid; gap: 14px; }
+  .preview__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--paper-2); }
+  .preview__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .preview__meta { display: flex; justify-content: space-between; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; }
+  .preview__meta span:last-child { color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 6; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 99px;
+    font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.is-on { opacity: 1; }
+  .hint { position: fixed; right: clamp(16px, 3vw, 36px); bottom: 14px; font: 11px var(--font-mono); text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+
+  @media (max-width: 720px) {
+    .index { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 0; }
+    .preview { position: fixed; right: 16px; top: 64px; width: 30vw; }
+    .preview__meta { display: none; }
+    .hint { display: none; }
+  }
+  /* Without JS the rows are a plain stacked list */
+  html:not(.fm-ready) .focus-menu { overflow: auto; -webkit-mask-image: none; mask-image: none; padding-top: 14vh; }
+  html:not(.fm-ready) .focus-menu__row { position: static; margin: 0; }
+  html:not(.fm-ready) .focus-arrow, html:not(.fm-ready) .focus-line { display: none; }
+</style>
+</head>
+<body>
+<header class="top"><b>Atelier<i> Vale</i></b><span>Selected projects · 2021–2025</span><span data-count>01 / 07</span></header>
+
+<main class="index">
+  <nav class="focus-menu" data-focus-menu aria-label="Projects" tabindex="-1">
+    <div class="focus-line"></div>
+    <a class="focus-menu__row" href="#harbour-house" data-img="media/p02.jpg" data-meta="Bergen · Housing · 2025"><span class="focus-menu__title">Harbour House</span><span class="focus-menu__num">01</span></a>
+    <a class="focus-menu__row" href="#salt-pavilion" data-img="media/p05.jpg" data-meta="Cádiz · Culture · 2024"><span class="focus-menu__title">Salt Pavilion</span><span class="focus-menu__num">02</span></a>
+    <a class="focus-menu__row" href="#kiln-studio" data-img="media/p08.jpg" data-meta="Porto · Workplace · 2024"><span class="focus-menu__title">Kiln Studio</span><span class="focus-menu__num">03</span></a>
+    <a class="focus-menu__row" href="#orchard-row" data-img="media/p10.jpg" data-meta="Kent · Housing · 2023"><span class="focus-menu__title">Orchard Row</span><span class="focus-menu__num">04</span></a>
+    <a class="focus-menu__row" href="#tidewater-baths" data-img="media/p12.jpg" data-meta="Aarhus · Public · 2023"><span class="focus-menu__title">Tidewater Baths</span><span class="focus-menu__num">05</span></a>
+    <a class="focus-menu__row" href="#quarry-hall" data-img="media/p14.jpg" data-meta="Lyon · Culture · 2022"><span class="focus-menu__title">Quarry Hall</span><span class="focus-menu__num">06</span></a>
+    <a class="focus-menu__row" href="#larch-library" data-img="media/p16.jpg" data-meta="Tartu · Education · 2021"><span class="focus-menu__title">Larch Library</span><span class="focus-menu__num">07</span></a>
+    <span class="focus-arrow" aria-hidden="true">&rarr;</span>
+  </nav>
+  <aside class="preview" aria-live="polite">
+    <div class="preview__frame" data-preview><img src="media/p02.jpg" alt=""></div>
+    <div class="preview__meta"><span data-preview-meta>Bergen · Housing · 2025</span><span>View project</span></div>
+  </aside>
+</main>
+<p class="toast" data-toast></p>
+<p class="hint">Scroll, drag or use the arrow keys</p>
+<div class="demo-tag"><b>33</b> Infinite focus menu · awesome-motion-md</div>
+
+<script src="_shared/autoplay.js"></script>
+<script>
+(() => {
+  const menu = document.querySelector('[data-focus-menu]');
+  const source = [...menu.querySelectorAll('.focus-menu__row')];
+  const N = source.length;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LERP = reduce ? 1 : 0.1;          // 1 = jump straight to the row
+  let rows = [], rowH = 0, arrowW = 0, L = 0;
+  let offset = 0, target = 0, active = -1;
+
+  // Clone the list until it overfills the viewport, so wrapping is never visible
+  function build() {
+    rows.forEach((r) => { if (r.clone) r.el.remove(); });
+    rowH = source[0].offsetHeight;
+    arrowW = menu.querySelector('.focus-arrow').offsetWidth + 24;
+    const copies = Math.max(2, Math.ceil((menu.clientHeight / rowH + 2) / N) + 1);
+    rows = source.map((el, i) => ({ el, i, clone: false }));
+    for (let c = 1; c < copies; c++) source.forEach((el, i) => {
+      const k = el.cloneNode(true);
+      k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1;
+      menu.insertBefore(k, menu.querySelector('.focus-arrow'));
+      rows.push({ el: k, i, clone: true });
+    });
+    L = rows.length;
+    rows.forEach((r, j) => { r.j = j; });
+  }
+
+  const wrap = (v) => ((v % L) + L) % L;
+  const slotOf = (j, at) => { let s = wrap(j - at); if (s > L / 2) s -= L; return s; }; // signed distance from the focus line, in rows
+
+  function render() {
+    offset += (target - offset) * LERP;
+    if (Math.abs(target - offset) < 0.0005) offset = target;
+    for (const r of rows) {
+      const s = slotOf(r.j, offset), d = Math.abs(s);
+      const near = Math.max(0, 1 - d);
+      r.el.style.transform = `translate3d(${near * arrowW}px, ${s * rowH}px, 0)`;
+      r.el.style.opacity = (0.12 + 0.88 * Math.pow(0.5, d)).toFixed(3);
+    }
+    const now = ((Math.round(offset) % N) + N) % N;
+    if (now !== active) setActive(now, Math.sign(target - offset) || 1);
+    requestAnimationFrame(render);
+  }
+
+  // Preview swap: the new image wipes in from the direction of travel
+  const frame = document.querySelector('[data-preview]');
+  const meta = document.querySelector("[data-preview-meta]");
+  const count = document.querySelector('[data-count]');
+  function setActive(i, dir) {
+    const first = active === -1;
+    active = i;
+    rows.forEach((r) => r.el.classList.toggle('is-active', r.i === i));
+    count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+    meta.textContent = source[i].dataset.meta;
+    if (first) return;
+    const img = new Image();
+    img.src = source[i].dataset.img; img.alt = '';
+    frame.append(img);
+    if (!reduce) {
+      menu.querySelector('.focus-arrow').animate([{ translate: '-14px -50%' }, { translate: '0 -50%' }], { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      img.animate([{ clipPath: dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', scale: 1.15 }, { clipPath: 'inset(0 0 0 0)', scale: 1 }],
+        { duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      meta.animate([{ opacity: 0, translate: `0 ${dir * 8}px` }, { opacity: 1, translate: '0 0' }], { duration: 400, easing: 'ease-out' });
+    }
+    while (frame.children.length > 3) frame.firstElementChild.remove();
+  }
+
+  // Input: wheel (one row per notch, snaps when it stops), drag with a flick, keys, click, keyboard focus
+  let snapT;
+  const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { target = Math.round(target); }, 140); };
+  menu.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    target += Math.max(-1, Math.min(1, dy / 100));
+    snap();
+  }, { passive: false });
+
+  let drag = null, moved = false;
+  menu.addEventListener('pointerdown', (e) => {
+    drag = { y: e.clientY, t: target, last: e.clientY, v: 0, time: performance.now() }; moved = false;
+    menu.classList.add('is-dragging');
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const now = performance.now();
+    drag.v = (e.clientY - drag.last) / Math.max(1, now - drag.time);
+    drag.last = e.clientY; drag.time = now;
+    if (Math.abs(e.clientY - drag.y) > 5) moved = true;
+    target = drag.t - (e.clientY - drag.y) / rowH;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    target = Math.round(target - Math.max(-6, Math.min(6, drag.v * 6))); // flick: px/ms carried on as up to 6 extra rows
+    drag = null; menu.classList.remove('is-dragging');
+  };
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+  menu.addEventListener('dragstart', (e) => e.preventDefault()); // rows are links: stop the native link drag
+
+  const toast = document.querySelector('[data-toast]');
+  menu.addEventListener('click', (e) => {
+    const row = e.target.closest('.focus-menu__row');
+    if (!row) return;
+    e.preventDefault();
+    if (moved) return;
+    const r = rows.find((x) => x.el === row);
+    const s = Math.round(slotOf(r.j, target));
+    if (s !== 0) { target += s; return; }       // bring a row to the focus line first
+    toast.textContent = `Opening ${row.textContent.replace(/\d+$/, '').trim()}`; // a second click opens it
+    toast.classList.add('is-on'); setTimeout(() => toast.classList.remove('is-on'), 1400);
+  });
+  menu.addEventListener('focusin', (e) => {
+    const r = rows.find((x) => x.el === e.target);
+    if (r && !drag) target += Math.round(slotOf(r.j, target));
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); target = Math.round(target) + (e.key === 'ArrowDown' ? 1 : -1); }
+  });
+
+  document.fonts.ready.then(() => {
+    document.documentElement.classList.add('fm-ready');
+    build(); render();
+  });
+  let resizeT;
+  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(build, 150); });
+
+  // Autoplay: wheel steps, a drag-flick, then a click that lands back on row 01 so the loop is seamless
+  const A = window.Autoplay;
+  if (A.enabled) {
+    // moveTo-based drag (A.drag/A.path can throw on their first frame)
+    const glide = async (pts, ms) => { for (const [x, y] of pts) await A.moveTo(x, y, ms / pts.length, 'linear'); };
+    const nearest = (i) => rows.filter((r) => r.i === i).sort((a, b) => Math.abs(slotOf(a.j, target)) - Math.abs(slotOf(b.j, target)))[0].el;
+    A.loop(async () => {
+      await A.moveTo(0.3, 0.52, 600);
+      for (let k = 0; k < 3; k++) { await A.wheel(100, 1, 60); await A.wait(620); }
+      await A.down(); await glide([[0.3, 0.42], [0.31, 0.2]], 520); await A.up();
+      await A.wait(1300);
+      await A.hoverEl(nearest((active + N - 2) % N), 700, { dx: -60 });
+      await A.click(); await A.wait(1100);
+      await A.hoverEl(nearest(0).querySelector('.focus-menu__title'), 800);
+      await A.wait(250);
+      await A.click(); await A.wait(1300);
+    });
+  }
+})();
+</script>
+</body>
+</html>

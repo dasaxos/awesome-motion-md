@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>36 · Shared-element morph · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  :root { --morph-ease: cubic-bezier(0.76, 0, 0.24, 1); --morph-dur: .75s; }
+  body { min-height: 100vh; overflow-x: hidden; }
+  .wrap { min-height: 100vh; padding: 28px clamp(16px, 3vw, 40px); position: relative; }
+
+  /* Brand line: three words, stacked on the index, spread into columns on a title page */
+  .brand { display: grid; gap: 0; margin: 0; font-weight: 600; letter-spacing: -.05em; line-height: .9; font-size: clamp(44px, 6.4vw, 92px);
+    position: absolute; left: clamp(16px, 3vw, 40px); top: 92px; width: 30vw; }
+  .brand span { width: fit-content; }
+  .brand span:nth-child(1) { view-transition-name: brand-1; }
+  .brand span:nth-child(2) { view-transition-name: brand-2; }
+  .brand span:nth-child(3) { view-transition-name: brand-3; font-family: var(--font-serif); font-weight: 400; color: var(--accent); letter-spacing: -.02em; }
+  [data-page="detail"] .brand { grid-template-columns: repeat(3, 1fr); font-size: clamp(22px, 2.4vw, 34px); top: 28px; left: 33vw; right: clamp(16px, 3vw, 40px); width: auto; }
+  .top { display: flex; justify-content: space-between; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+  /* Index */
+  .view-index { min-height: calc(100vh - 56px); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 28px; }
+  .index { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-left: 33vw; }
+  .item { all: unset; cursor: pointer; display: grid; gap: 12px; }
+  .item__img { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; }
+  .item__img img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--ease-out); }
+  .item:is(:hover, .is-hover, :focus-visible) .item__img img { scale: 1.05; }
+  .item:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+  .item__title { width: fit-content; white-space: nowrap; font-size: 19px; font-weight: 600; letter-spacing: -.03em; }
+  .item__meta { font: 11px var(--font-mono); text-transform: uppercase; color: var(--muted); letter-spacing: .05em; margin-top: -8px; }
+  .index-foot { position: absolute; left: clamp(16px, 3vw, 40px); bottom: 60px; max-width: 28ch; color: var(--muted); font-size: 14px; margin: 0; }
+
+  /* Detail */
+  .detail { display: grid; grid-template-columns: 33vw 1fr; gap: 3vw; align-items: end; min-height: calc(100vh - 56px); padding: 80px 0 28px; }
+  .detail__img { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; width: min(100%, (100vh - 190px) * .8); }
+  .detail__img img { width: 100%; height: 100%; object-fit: cover; }
+  .detail__title { width: fit-content; white-space: nowrap; margin: 0; font-size: clamp(48px, 7.6vw, 116px); font-weight: 600; letter-spacing: -.055em; line-height: .9; outline: none; }
+  .detail__body { display: grid; gap: 18px; padding-bottom: 8px; }
+  .detail__body p { margin: 0; max-width: 42ch; color: var(--muted); }
+  .detail__row { display: flex; gap: 12px; align-items: center; }
+  .detail__row b { font-size: 22px; letter-spacing: -.02em; margin-right: 12px; }
+  .btn { all: unset; cursor: pointer; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: 12px 18px; border-radius: 99px; border: 1px solid var(--ink); transition: background .25s, color .25s; }
+  .btn--solid { background: var(--ink); color: var(--paper); }
+  .btn:is(:hover, .is-hover, :focus-visible) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  .back { position: absolute; left: clamp(16px, 3vw, 40px); top: 20px; }
+  [data-page="detail"] .top span:first-child { visibility: hidden; }
+  .reveal { animation: rise .7s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 70ms + 420ms); }
+  @keyframes rise { from { opacity: 0; translate: 0 18px; } }
+  [hidden] { display: none !important; }
+
+  /* View Transition tuning */
+  ::view-transition-group(*) { animation-duration: var(--morph-dur); animation-timing-function: var(--morph-ease); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
+  ::view-transition-old(hero-img), ::view-transition-new(hero-img) { height: 100%; object-fit: cover; } /* keep the crop if the box changes shape */
+  ::view-transition-group(hero-img) { border-radius: 4px; overflow: clip; }
+  ::view-transition-old(hero-title) { animation-duration: .25s; } /* less ghosting while the text scales */
+  ::view-transition-new(hero-title) { animation-duration: .45s; }
+
+  @media (max-width: 720px) {
+    .brand { position: static; width: auto; margin-top: 40px; }
+    [data-page="detail"] .brand { position: absolute; left: 16px; right: 16px; top: 60px; }
+    .index { margin-left: 0; grid-template-columns: 1fr 1fr; padding-top: 30px; }
+    .index-foot { display: none; }
+    .detail { grid-template-columns: 1fr; padding-top: 110px; }
+    .detail__img { width: min(100%, 46vh * .8); }
+    .detail__title { font-size: 44px; }
+  }
+</style>
+</head>
+<body data-page="index">
+<div class="wrap">
+  <div class="top"><span>Spring list · 2026</span><span data-count>4 titles</span></div>
+  <h2 class="brand" aria-label="Brightwater Press, Spring list"><span>Brightwater</span><span>Press</span><span>Spring list</span></h2>
+
+  <section class="view-index" data-view="index">
+    <div class="index" data-index></div>
+    <p class="index-foot">Small runs of books and prints, printed on the harbour in batches of 300.</p>
+  </section>
+
+  <section class="view-detail" data-view="detail" hidden>
+    <button class="btn back" type="button" data-back>&larr; All titles</button>
+    <div class="detail">
+      <div class="detail__img" data-detail-img><img alt=""></div>
+      <div class="detail__body">
+        <span class="mono muted reveal" style="--d:0" data-detail-kind></span>
+        <h1 class="detail__title" tabindex="-1" data-detail-title></h1>
+        <p class="reveal" style="--d:1" data-detail-text></p>
+        <div class="detail__row reveal" style="--d:2"><b data-detail-price></b><button class="btn btn--solid" type="button">Add to bag</button><button class="btn" type="button">Preview</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="demo-tag"><b>36</b> Shared-element morph · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+(() => {
+  const items = [
+    { id: 'low-tide', title: 'Low Tide', kind: 'Print · 50 × 70 cm', price: '€80', img: 'media/p03.jpg', text: 'A giclée print on cotton rag, from the series painted at the harbour mouth at dawn. Signed, edition of 300.' },
+    { id: 'salt-hours', title: 'Salt Hours', kind: 'Book · 112 pages', price: '€34', img: 'media/p07.jpg', text: 'Essays on drying fish, mending nets and waiting for weather. Swiss-bound, with a fold-out tide table.' },
+    { id: 'north-light', title: 'North Light', kind: 'Print · 40 × 50 cm', price: '€65', img: 'media/p12.jpg', text: 'Two colours, three passes on the press. Printed in January, when the light lasts six hours.' },
+    { id: 'field-notes', title: 'Field Notes', kind: 'Book · 64 pages', price: '€28', img: 'media/p01.jpg', text: 'A pocket notebook of the island’s plants, drawn in pencil and printed in one muted green.' },
+  ];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const forceFlip = new URLSearchParams(location.search).has('flip');
+  const canVT = !!document.startViewTransition && !forceFlip;
+  gsap.registerPlugin(Flip);
+  const $ = (s) => document.querySelector(s);
+  const index = $('[data-index]');
+  index.innerHTML = items.map((it, i) => `
+    <button class="item" type="button" data-id="${it.id}">
+      <span class="item__img"><img src="${it.img}" alt=""></span>
+      <span class="item__title">${it.title}</span>
+      <span class="item__meta">${it.kind.split(' · ')[0]} · ${it.price}</span>
+    </button>`).join('');
+  let current = null;
+
+  // Name only the pair that should morph; everything else cross-fades with the page
+  function name(id) {
+    document.querySelectorAll('[data-shared]').forEach((el) => { el.style.viewTransitionName = ''; el.removeAttribute('data-flip-id'); });
+    const pairs = id ? [[`.item[data-id="${id}"] .item__img`, '[data-detail-img]', 'hero-img'], [`.item[data-id="${id}"] .item__title`, '[data-detail-title]', 'hero-title']] : [];
+    for (const [a, b, n] of pairs) for (const el of [$(a), $(b)]) { el.style.viewTransitionName = n; el.dataset.shared = ''; el.dataset.flipId = n; }
+  }
+
+  function render(id) {
+    const it = items.find((x) => x.id === id);
+    document.body.dataset.page = it ? 'detail' : 'index';
+    $('[data-view="index"]').hidden = !!it;
+    $('[data-view="detail"]').hidden = !it;
+    if (it) {
+      $('[data-detail-img] img').src = it.img;
+      $('[data-detail-title]').textContent = it.title;
+      $('[data-detail-kind]').textContent = it.kind;
+      $('[data-detail-text]').textContent = it.text;
+      $('[data-detail-price]').textContent = it.price;
+      document.querySelectorAll('.reveal').forEach((el) => { el.style.animation = 'none'; el.offsetWidth; el.style.animation = ''; });
+    }
+  }
+
+  // The morph: View Transitions API where supported, GSAP Flip otherwise
+  async function go(id, push = true) {
+    if (id === current) return;
+    const shared = id || current;                // the item whose image and title travel
+    const focusTarget = () => (id ? $('[data-detail-title]') : $(`.item[data-id="${shared}"]`));
+    if (push) history.pushState({ id }, '', id ? `#${id}` : location.pathname + location.search);
+    if (reduce) { render(id); current = id; focusTarget().focus({ preventScroll: true }); return; }
+    name(shared);
+    if (canVT) {
+      const vt = document.startViewTransition(() => { render(id); current = id; });
+      await vt.finished;
+    } else {
+      const state = Flip.getState('[data-flip-id], .brand span');
+      render(id); current = id;
+      await Flip.from(state, { targets: '[data-flip-id], .brand span', duration: 0.75, ease: 'power4.inOut', absolute: true, scale: true, nested: true,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.4 }) });
+    }
+    name(null);
+    if (!window.Autoplay.enabled) focusTarget().focus({ preventScroll: true });
+  }
+
+  index.addEventListener('click', (e) => { const b = e.target.closest('.item'); if (b) go(b.dataset.id); });
+  $('[data-back]').addEventListener('click', () => go(null));
+  addEventListener('popstate', (e) => go(e.state?.id || null, false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) go(null); });
+  const start = location.hash.slice(1);
+  if (items.some((x) => x.id === start)) { render(start); current = start; }
+
+  // Autoplay: open two titles and come back each time
+  const A = window.Autoplay;
+  if (A.enabled) {
+    A.loop(async () => {
+      await A.hoverEl('.item[data-id="salt-hours"]', 700); await A.wait(250);
+      await A.click(); await A.wait(1900);
+      await A.hoverEl('[data-back]', 650); await A.click(); await A.wait(1300);
+      await A.hoverEl('.item[data-id="field-notes"]', 700); await A.wait(250);
+      await A.click(); await A.wait(1900);
+      await A.hoverEl('[data-back]', 650); await A.click(); await A.wait(1100);
+    }, { reset: async () => { if (current) { render(null); current = null; } } });
+  }
+})();
+</script>
+</body>
+</html>

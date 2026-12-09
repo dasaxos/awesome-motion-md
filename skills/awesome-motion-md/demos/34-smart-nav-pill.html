@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>34 · Smart nav pill · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  :root { --nav-ink: var(--ink); --pill-bg: rgba(17, 17, 17, .92); --pill-fg: var(--paper); --panel-bg: rgba(20, 20, 23, .86); --ease: cubic-bezier(0.16, 1, 0.3, 1); }
+
+  /* Full header: visible at the top, slides away on scroll down */
+  .nav-full { position: fixed; inset: 0 0 auto; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 18px clamp(16px, 3vw, 36px); color: var(--nav-ink); transition: transform .4s var(--ease); }
+  [data-nav="hidden"] .nav-full, [data-nav="pill"] .nav-full { transform: translateY(-110%); }
+  .nav-full:focus-within { transform: none !important; }
+  .logo { font-weight: 700; font-size: 18px; letter-spacing: -.03em; text-decoration: none; }
+  .logo i { font: 400 21px var(--font-serif); letter-spacing: 0; }
+  .nav-full__links { display: flex; gap: 32px; }
+  .nav-full__links a, .nav-btn { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; }
+  .nav-btn { justify-self: end; background: none; border: 1px solid currentColor; color: inherit; border-radius: 99px; padding: 9px 16px; cursor: pointer; }
+
+  /* Compact pill: drops in on any upward scroll below the hero */
+  .pill { position: fixed; left: 50%; top: 14px; z-index: 41; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px;
+    background: var(--pill-bg); color: var(--pill-fg); border-radius: 99px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    translate: -50% -160%; clip-path: inset(0 32% round 99px); transition: translate .45s var(--ease), clip-path .6s var(--ease); }
+  [data-nav="pill"] .pill, .menu-open .pill { translate: -50% 0; clip-path: inset(0 0 round 99px); }
+  .pill .logo { font-size: 15px; margin-right: 18px; }
+  .pill .logo i { font-size: 17px; }
+  .pill__btn { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: inherit; background: none; border: 0; border-radius: 99px;
+    padding: 10px 14px; cursor: pointer; text-decoration: none; transition: background .25s; }
+  .pill__btn:is(:hover, .is-hover, :focus-visible) { background: rgba(241, 238, 232, .14); }
+  .pill__btn--hot { background: var(--accent); color: var(--ink); }
+  .pill__btn--hot:is(:hover, .is-hover) { background: #ff7a45; }
+  .pill__btn[aria-expanded="true"] .pill__plus { rotate: 45deg; }
+  .pill__plus { display: inline-block; transition: rotate .35s var(--ease); margin-left: 6px; }
+
+  /* Menu panel and its cards: cards grow down from the pill, 60 ms apart; closing reverses, cards first */
+  .scrim { position: fixed; inset: 0; z-index: 38; background: rgba(14, 14, 16, .3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+  .menu-open .scrim { opacity: 1; visibility: visible; transition: opacity .4s; }
+  .menu { position: fixed; left: 50%; top: 76px; z-index: 39; width: min(860px, calc(100vw - 32px)); translate: -50% 0; display: grid; grid-template-columns: .9fr 2fr; gap: 20px;
+    padding: 20px; border-radius: 22px; background: var(--panel-bg); color: var(--paper); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    clip-path: inset(0 0 100% 0 round 22px); visibility: hidden; transition: clip-path .4s var(--ease) .18s, visibility 0s .6s; }
+  .menu-open .menu { clip-path: inset(0 0 0 0 round 22px); visibility: visible; transition: clip-path .45s var(--ease); }
+  .menu__intro { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 6px; }
+  .menu__intro h2 { font-size: 30px; font-weight: 600; letter-spacing: -.04em; line-height: 1; margin: 8px 0 0; }
+  .menu__intro h2 em { font-family: var(--font-serif); font-weight: 400; color: var(--accent); }
+  .menu__intro p { margin: 10px 0 0; font-size: 14px; color: rgba(241, 238, 232, .6); }
+  .menu__intro a { align-self: start; color: var(--ink); background: var(--paper); border-radius: 99px; padding: 10px 16px; text-decoration: none; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .menu__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { position: relative; height: clamp(200px, 38vh, 320px); border-radius: 14px; overflow: hidden; background: rgba(241, 238, 232, .1); color: var(--paper); text-decoration: none;
+    transform: scaleY(.04); transform-origin: top; transition: transform .3s var(--ease); transition-delay: calc((2 - var(--i)) * 40ms); }
+  .card img { width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity .2s, scale .6s var(--ease); }
+  .card span { position: absolute; left: 14px; bottom: 12px; font-weight: 600; letter-spacing: -.02em; opacity: 0; transition: opacity .2s; }
+  .card span small { display: block; font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+  .menu-open .card { transform: none; transition: transform .5s var(--ease) calc(var(--i) * 60ms + 90ms); }
+  .menu-open .card img { opacity: 1; scale: 1; transition: opacity .4s calc(var(--i) * 60ms + 200ms), scale .8s var(--ease) calc(var(--i) * 60ms + 90ms); }
+  .menu-open .card span { opacity: 1; transition: opacity .3s calc(var(--i) * 60ms + 320ms); }
+  .menu-open .card:is(:hover, .is-hover, :focus-visible) img { scale: 1.05; transition-delay: 0s; }
+
+  /* Page */
+  main { padding: 0 clamp(16px, 3vw, 36px); }
+  .hero { min-height: 100vh; display: grid; align-content: end; padding: 120px 0 40px; gap: 32px; }
+  .hero h1 { font-size: clamp(56px, 11vw, 170px); font-weight: 600; letter-spacing: -.055em; line-height: .86; margin: 0; }
+  .hero h1 em { font-family: var(--font-serif); font-weight: 400; }
+  .hero__row { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .hero__row p { max-width: 36ch; margin: 0; color: var(--muted); }
+  .wide { height: 70vh; border-radius: 6px; overflow: hidden; } .wide img { width: 100%; height: 100%; object-fit: cover; }
+  .journal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 14vh 0; }
+  .journal img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+  .journal h3 { font-size: 22px; letter-spacing: -.03em; margin: 14px 0 4px; }
+  .statement { font-size: clamp(30px, 4.4vw, 64px); font-weight: 500; letter-spacing: -.04em; line-height: 1.02; max-width: 20ch; padding: 6vh 0 16vh; margin: 0; }
+  .statement em { font-family: var(--font-serif); font-weight: 400; color: var(--accent); }
+  footer { padding: 18vh clamp(16px, 3vw, 36px) 60px; background: var(--night); color: var(--paper); font-size: clamp(48px, 10vw, 150px); font-weight: 600; letter-spacing: -.05em; line-height: .9; }
+  @media (max-width: 720px) {
+    .nav-full__links { display: none; } .nav-full { grid-template-columns: 1fr auto; }
+    .menu { grid-template-columns: 1fr; top: 70px; } .menu__cards { grid-template-columns: repeat(3, 1fr); } .card { height: 160px; }
+    .journal { grid-template-columns: 1fr; }
+    .pill .logo { margin-right: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-full, .pill, .menu, .card, .card img, .card span { transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<header class="nav-full">
+  <a class="logo" href="#top">Mono<i> Runner</i></a>
+  <nav class="nav-full__links" aria-label="Main"><a href="#shoes">Shoes</a><a href="#journal">Journal</a><a href="#stores">Stores</a></nav>
+  <button class="nav-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<div class="pill" data-pill>
+  <a class="logo" href="#top">Mono<i> Runner</i></a>
+  <button class="pill__btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu<span class="pill__plus">+</span></button>
+  <a class="pill__btn pill__btn--hot" href="#shop">Shop</a>
+</div>
+
+<div class="scrim" data-scrim></div>
+<div class="menu" id="menu" data-menu aria-label="Menu">
+  <div class="menu__intro">
+    <div><span class="mono" style="opacity:.6">Spring 26</span><h2>New season, <em>same 182 g.</em></h2><p>Three shoes built on one light sole.</p></div>
+    <a href="#shop">Shop all</a>
+  </div>
+  <div class="menu__cards">
+    <a class="card" href="#mono" style="--i:0"><img src="media/p04.jpg" alt=""><span><small>Road</small>Mono Runner</span></a>
+    <a class="card" href="#field" style="--i:1"><img src="media/p09.jpg" alt=""><span><small>Trail</small>Field Pack</span></a>
+    <a class="card" href="#night" style="--i:2"><img src="media/p13.jpg" alt=""><span><small>Reflective</small>Night Loop</span></a>
+  </div>
+</div>
+
+<main id="top">
+  <section class="hero">
+    <h1>Run on almost <em>nothing.</em></h1>
+    <div class="hero__row"><p>Mono Runner is one knit upper on one foam sole. Nothing glued, nothing extra, 182 grams a shoe.</p><span class="mono">Scroll</span></div>
+    <figure class="wide" style="margin:0"><img src="media/l01.jpg" alt="Abstract artwork in warm tones"></figure>
+  </section>
+  <section class="journal" id="journal">
+    <article><img src="media/p06.jpg" alt=""><h3>Ten mornings in the hills</h3><p class="muted">Field notes from the trail team.</p></article>
+    <article><img src="media/p11.jpg" alt=""><h3>Why we stopped using glue</h3><p class="muted">A sole that comes apart for repair.</p></article>
+    <article><img src="media/p15.jpg" alt=""><h3>The night shift</h3><p class="muted">Reflective yarn, tested after dark.</p></article>
+  </section>
+  <p class="statement">Every pair ships in a box you can <em>run with,</em> and comes back to us when the sole is done.</p>
+  <figure class="wide" style="margin:0 0 16vh"><img src="media/l05.jpg" alt="Abstract artwork in cool tones"></figure>
+</main>
+<footer>Mono Runner<br>Spring 26</footer>
+<div class="demo-tag"><b>34</b> Smart nav pill · awesome-motion-md</div>
+
+<script src="_shared/autoplay.js"></script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const TOP = 120, DELTA = 6;            // full header inside the first 120 px; ignore jitter under 6 px
+  let lastY = scrollY, ticking = false;
+  root.dataset.nav = 'top';
+
+  function update() {
+    ticking = false;
+    const y = Math.max(0, scrollY), dy = y - lastY;
+    if (root.classList.contains('menu-open')) { lastY = y; return; }
+    if (y < TOP) root.dataset.nav = 'top';
+    else if (dy > DELTA) root.dataset.nav = 'hidden';
+    else if (dy < -DELTA) root.dataset.nav = 'pill';
+    if (Math.abs(dy) > DELTA || y < TOP) lastY = y;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+
+  // Menu
+  const buttons = [...document.querySelectorAll('[data-menu-btn]')];
+  const menu = document.querySelector('[data-menu]');
+  let opener = null;
+  function setMenu(open, from) {
+    root.classList.toggle('menu-open', open);
+    buttons.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    menu.toggleAttribute('inert', !open);
+    if (window.Autoplay.enabled) return; // synthetic clicks would paint focus rings in the recording
+    if (open) { opener = from; setTimeout(() => menu.querySelector('a').focus({ preventScroll: true }), 200); }
+    else if (opener) opener.focus({ preventScroll: true });
+  }
+  menu.setAttribute('inert', '');
+  buttons.forEach((b) => b.addEventListener('click', () => setMenu(!root.classList.contains('menu-open'), b)));
+  document.querySelector('[data-scrim]').addEventListener('click', () => setMenu(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) setMenu(false); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) { e.preventDefault(); setMenu(false); } });
+
+  // Autoplay: scroll down (header hides), nudge up (pill drops in), open the menu, close it, back to top
+  const A = window.Autoplay;
+  if (A.enabled) {
+    A.loop(async () => {
+      await A.moveTo(0.5, 0.6, 400);
+      await A.scrollTo(1400, 1500);
+      await A.wait(350);
+      await A.scrollTo(1080, 650);
+      await A.wait(450);
+      await A.hoverEl('.pill [data-menu-btn]', 600);
+      await A.click(); await A.wait(1300);
+      await A.hoverEl('.card[style="--i:1"]', 600); await A.wait(500);
+      await A.moveTo(0.5, 0.92, 500); await A.click();
+      await A.wait(800);
+      await A.scrollTo(0, 1400);
+      await A.wait(800);
+    }, { reset: async () => { setMenu(false); opener = null; window.scrollTo(0, 0); root.dataset.nav = 'top'; await A.wait(300); } });
+  }
+})();
+</script>
+</body>
+</html>

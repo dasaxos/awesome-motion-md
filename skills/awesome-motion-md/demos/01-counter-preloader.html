@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Counter preloader · awesome-motion-md</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- effect: counter preloader ---------- */
+  .loader {
+    --loader-bg: var(--night);
+    --loader-fg: var(--paper);
+    --loader-accent: var(--accent);
+    position: fixed; inset: 0; z-index: 100;
+    display: none;
+    background: var(--loader-bg); color: var(--loader-fg);
+  }
+  .js .loader { display: block; animation: loader-failsafe 0s 6s forwards; }  /* script never ran? get out of the way */
+  .js .loader.is-ready { animation: none; }
+  @keyframes loader-failsafe { to { visibility: hidden; } }
+  .is-loading { overflow: hidden; }
+  .loader-top, .loader-foot {
+    position: absolute; left: 4vw; right: 4vw;
+    display: flex; justify-content: space-between; gap: 24px;
+  }
+  .loader-top { top: 28px; }
+  .loader-foot { bottom: 30px; align-items: flex-end; }
+  .loader-foot .serif { font-size: clamp(22px, 2.4vw, 34px); line-height: 1; }
+  .loader-count {
+    position: absolute; right: 4vw; bottom: 22px;
+    overflow: hidden; /* the whole number rolls out of this mask at the end */
+  }
+  .loader-num {
+    display: flex; align-items: flex-start;
+    font-size: clamp(96px, 18vw, 260px); font-weight: 600; letter-spacing: -0.06em; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .loader-num sup { font: 600 14px/1 var(--font-mono); letter-spacing: 0; margin: 0.9em 0 0 0.6em; color: var(--loader-accent); }
+  .loader-bar {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 3px;
+    background: var(--loader-accent); transform-origin: 0 50%; transform: scaleX(0);
+  }
+
+  /* One slot per character. The hidden ghost sets the width, the visible digits roll inside. */
+  .roll-slot { position: relative; display: inline-block; height: 1em; overflow: hidden; }
+  .roll-ghost { visibility: hidden; font-style: normal; }
+  .roll-slot > span { position: absolute; left: 0; top: 0; }
+
+  /* ---------- page dressing ---------- */
+  .nav { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 22px 4vw; }
+  .nav b { font-weight: 600; letter-spacing: -0.02em; font-size: 17px; }
+  .nav nav { display: flex; gap: 28px; }
+  .nav a { text-decoration: none; }
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 4vw; align-items: end; padding: 110px 4vw 6vh; }
+  .hero-title { font-size: clamp(52px, 8.4vw, 132px); margin: 18px 0 28px; }
+  .hero-title em { font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  .line > span { display: block; }
+  .hero-sub { max-width: 34ch; font-size: 18px; color: var(--muted); margin: 0; }
+  .hero-media { margin: 0; height: 74vh; overflow: hidden; border-radius: 6px; }
+  .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+  .stats { padding: 14vh 4vw 18vh; border-top: 1px solid var(--line); }
+  .stats h2 { font-weight: 400; font-size: clamp(30px, 3.6vw, 52px); margin: 0 0 9vh; max-width: 18ch; letter-spacing: -0.02em; line-height: 1.05; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; }
+  .stat { border-top: 1px solid var(--ink); padding-top: 18px; }
+  .stat-num { display: flex; font-size: clamp(64px, 9vw, 140px); font-weight: 600; letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat p { margin: 14px 0 0; color: var(--muted); max-width: 22ch; }
+  .replay { position: fixed; right: 16px; bottom: 12px; z-index: 200; font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; background: var(--ink); color: var(--paper); border: 0; border-radius: 99px; padding: 9px 14px; cursor: pointer; }
+  .is-autoplay .replay { display: none; }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; padding-top: 90px; }
+    .hero-media { height: 42vh; order: -1; }
+    .nav nav { display: none; }
+    .stat-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="loader" role="status" aria-label="Loading Halden Coffee">
+  <div class="loader-top mono"><span>Halden Coffee</span><span>Spring lots · 2026</span><span>Roastery N°2</span></div>
+  <div class="loader-count"><div class="loader-num" aria-hidden="true"></div></div>
+  <div class="loader-foot"><span class="serif">Warming the drum</span></div>
+  <div class="loader-bar"></div>
+</div>
+
+<header class="nav"><b>Halden Coffee</b><nav class="mono"><a href="#stats">Lots</a><a href="#stats">Roastery</a><a href="#stats">Subscribe</a></nav></header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="mono muted">Spring lots · 2026</p>
+      <h1 class="display hero-title"><span class="line"><span>Roasted slow,</span></span><span class="line"><span>poured <em class="serif">honest.</em></span></span></h1>
+      <p class="hero-sub">Small-batch coffee from farms we know by name. Roasted on Tuesdays, at your door by Friday.</p>
+    </div>
+    <figure class="hero-media"><img src="media/p01.jpg" alt="Abstract warm artwork, a pale sun over dark earth"></figure>
+  </section>
+  <section class="stats" id="stats">
+    <p class="mono muted">The roastery in numbers</p>
+    <h2 class="serif">Twelve years on Halden Street, one drum at a time.</h2>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-num" data-count="38">38</div><p>farms we buy from directly, every season</p></div>
+      <div class="stat"><div class="stat-num" data-count="1,240">1,240</div><p>kilos roasted in an average week</p></div>
+      <div class="stat"><div class="stat-num" data-count="12">12</div><p>years in the same brick building</p></div>
+    </div>
+  </section>
+</main>
+<button class="replay" type="button">Replay</button>
+<div class="demo-tag"><b>01</b> Counter preloader · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+const loader = document.querySelector('.loader');
+const numEl = loader.querySelector('.loader-num');
+const countEl = loader.querySelector('.loader-count');
+const MIN_TIME = 2.2;   // seconds: even a cached page shows the count long enough to read
+
+/* ---- rolling digits: one masked slot per character ---- */
+function roll(slot, ch, dur = 0.5) {
+  const old = slot.querySelector('span:last-of-type');
+  if ((old ? old.textContent : '') === ch) return;
+  if (ch) {
+    const el = document.createElement('span');
+    el.textContent = ch;
+    slot.appendChild(el);
+    gsap.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: dur, ease: 'expo.out' });
+  }
+  if (old) gsap.to(old, { yPercent: -100, duration: dur, ease: 'expo.out', onComplete: () => old.remove() });
+}
+// finalText fixes the slot widths, so the number never jumps while it counts
+function createRoller(el, finalText, suffix = '') {
+  el.textContent = '';
+  const slots = [...finalText].map((ch) => {
+    const slot = document.createElement('span');
+    slot.className = 'roll-slot';
+    slot.innerHTML = `<i class="roll-ghost">${ch}</i>`;
+    el.appendChild(slot);
+    return slot;
+  });
+  if (suffix) el.insertAdjacentHTML('beforeend', suffix);
+  return (text, dur) => {
+    const pad = slots.length - text.length;   // right-align: leading slots stay empty
+    slots.forEach((slot, i) => roll(slot, i < pad ? '' : text[i - pad], dur));
+  };
+}
+
+/* ---- real load progress (images + fonts), 0..1 ---- */
+let realProgress = 0;
+(function trackAssets() {
+  const imgs = [...document.images];
+  let done = 0;
+  const total = imgs.length + 1;
+  const tick = () => { realProgress = ++done / total; };
+  imgs.forEach((img) => (img.complete ? tick() : (img.addEventListener('load', tick, { once: true }), img.addEventListener('error', tick, { once: true }))));
+  document.fonts.ready.then(tick);
+})();
+
+function countUp() {
+  return new Promise((resolve) => {
+    const set = createRoller(numEl, '100', '<sup>%</sup>');
+    const range = () => innerHeight - countEl.offsetHeight - 2 * 22 - 60;
+    const t0 = performance.now();
+    let shown = 0;
+    set('0', 0.01);
+    gsap.set(countEl, { y: 0 });
+    (function step() {
+      const elapsed = (performance.now() - t0) / 1000;
+      const cap = Math.min(realProgress, elapsed / MIN_TIME) * 100;
+      const next = Math.min(Math.floor(cap), shown + Math.round(6 + Math.random() * 20));
+      if (next > shown) {
+        shown = next;
+        set(String(shown));
+        // the number climbs the right edge with progress: bottom at 0, top at 100
+        gsap.to(countEl, { y: -range() * (shown / 100), duration: 0.6, ease: 'expo.out' });
+        gsap.to('.loader-bar', { scaleX: shown / 100, duration: 0.6, ease: 'expo.out' });
+      }
+      if (shown >= 100) return resolve();
+      setTimeout(step, 150 + Math.random() * 230);
+    })();
+  });
+}
+
+const heroBits = '.hero-title .line > span, .hero-sub, .hero .mono, .nav, .hero-media img';
+let intro;
+async function playIntro() {
+  if (intro) intro.kill();
+  gsap.killTweensOf([loader, countEl, numEl]);
+  root.classList.add('is-loading');
+  scrollTo(0, 0);
+  gsap.set(loader, { yPercent: 0, autoAlpha: 1 });
+  loader.classList.add('is-ready');   // the script works: cancel the CSS failsafe
+  gsap.set(numEl, { yPercent: 0 });
+  gsap.set('.loader-top, .loader-foot', { autoAlpha: 1 });
+  gsap.set('.loader-bar', { scaleX: 0 });
+  gsap.set('.hero-title .line > span', { yPercent: 110 });
+  gsap.set('.hero-sub, .hero .mono, .nav', { autoAlpha: 0, y: 14 });
+  gsap.set('.hero-media img', { scale: 1.25 });
+  await countUp();
+  intro = gsap.timeline({ onComplete: () => root.classList.remove('is-loading') })
+    .to(numEl, { yPercent: -105, duration: 0.55, ease: 'power3.in' }, '+=0.3')
+    .to('.loader-top, .loader-foot, .loader-bar', { autoAlpha: 0, duration: 0.3 }, '<')
+    .to(loader, { yPercent: -100, duration: 1.1, ease: 'power4.inOut' }, '-=0.1')
+    .to('.hero-media img', { scale: 1, duration: 1.6, ease: 'expo.out' }, '<0.45')
+    .to('.hero-title .line > span', { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.08 }, '<0.1')
+    .to('.hero-sub, .hero .mono, .nav', { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.05 }, '<0.25');
+  return intro;
+}
+
+/* ---- variant: the same roller for stat numbers on scroll ---- */
+const stats = [...document.querySelectorAll('[data-count]')].map((el) => {
+  const final = el.dataset.count;
+  el.setAttribute('aria-label', final);
+  const set = createRoller(el, final);
+  return { el, final, set, done: false };
+});
+function runStat(s) {
+  if (s.done) return;
+  s.done = true;
+  const target = parseInt(s.final.replace(/\D/g, ''), 10);
+  [0.08, 0.24, 0.45, 0.66, 0.84, 0.95, 1].forEach((f, i) => {
+    gsap.delayedCall(i * 0.13, () => s.set(Math.round(target * f).toLocaleString('en-US'), 0.45));
+  });
+}
+function resetStats() { stats.forEach((s) => { s.done = false; s.set('0', 0.01); }); }
+
+if (reduce) {
+  // final state straight away: no counter, no lift
+  loader.remove();
+  root.classList.remove('is-loading');
+  stats.forEach((s) => s.set(s.final, 0.01));
+} else {
+  resetStats();
+  ScrollTrigger.create({ trigger: '.stat-grid', start: 'top 85%', onEnter: () => stats.forEach(runStat) });
+  if (!Autoplay.enabled) playIntro();
+  document.querySelector('.replay').addEventListener('click', () => { resetStats(); playIntro(); });
+}
+
+if (Autoplay.enabled && !reduce) {
+  Autoplay.cursor(false);
+  Autoplay.loop(async () => {
+    resetStats();
+    await playIntro();
+    await Autoplay.wait(2300);
+    await Autoplay.scrollTo('#stats', 1300);
+    ScrollTrigger.refresh();
+    stats.forEach(runStat);
+    await Autoplay.wait(2000);
+  });
+}
+</script>
+</body>
+</html>

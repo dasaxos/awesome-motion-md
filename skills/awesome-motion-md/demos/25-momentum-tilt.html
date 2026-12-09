@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25 · Momentum tilt cards · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<style>
+  body { min-height: 100vh; overflow-x: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 22px 48px; }
+  .wordmark { font-weight: 700; letter-spacing: -0.04em; font-size: 20px; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { text-decoration: none; }
+
+  .stage { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 32px; align-items: center;
+    padding: 34px 48px 60px; min-height: calc(100vh - 70px); }
+  .intro .mono { color: var(--muted); }
+  .intro h1 { font-size: clamp(48px, 6vw, 84px); margin: 18px 0 22px; }
+  .intro h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .intro p { max-width: 34ch; color: #3b3935; margin: 0 0 30px; }
+  .meter { display: flex; align-items: center; gap: 12px; }
+  .meter__bar { width: 140px; height: 3px; background: var(--line); position: relative; overflow: hidden; }
+  .meter__fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+  /* ---------- effect: momentum tilt ---------- */
+  .tilt-row { display: flex; gap: 18px; justify-content: flex-end; }
+  .tilt-card {
+    --card-bg: var(--ink); --card-fg: var(--paper);
+    position: relative; flex: 1 1 0; max-width: 280px; aspect-ratio: 5 / 7;
+    color: var(--card-fg); text-decoration: none;
+    perspective: 900px;              /* depth for the inner 3D tilt */
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tilt-card__body {
+    position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+    background: var(--card-bg); transform-style: preserve-3d; will-change: transform;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
+  }
+  .tilt-card__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .tilt-card:is(:hover, .is-hover, :focus-visible) .tilt-card__media { transform: scale(1.06); }
+  .tilt-card__top, .tilt-card__bottom { position: relative; }
+  .tilt-card__top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+  .tilt-card h2 { font-size: 38px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 600; margin: 0 0 10px; }
+  .tilt-card p { margin: 0; font-size: 14px; opacity: 0.8; }
+  .tilt-card__arrow { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; margin-bottom: 18px; }
+  .tilt-card:focus-visible { outline: none; }
+  .tilt-card:focus-visible .tilt-card__body { outline: 3px solid var(--accent-2); outline-offset: 4px; }
+  .tilt-card--accent { --card-bg: var(--accent); --card-fg: var(--ink); }
+  .tilt-card--image { --card-bg: #1b6d73; }
+  .tilt-card--image .tilt-card__body::after { content: ""; position: absolute; inset: 40% 0 0; pointer-events: none;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.55)); }
+  .tilt-card--image .tilt-card__bottom { z-index: 1; }
+
+  @media (prefers-reduced-motion: reduce) { .tilt-card__media { transition: none; transform: none !important; } }
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: 1fr; padding: 16px 16px 60px; gap: 28px; }
+    .top { padding: 18px 16px; } .top nav { display: none; }
+    .tilt-row { gap: 12px; overflow-x: auto; justify-content: flex-start; padding: 8px 4px 18px; scroll-snap-type: x mandatory; }
+    .tilt-card { flex: 0 0 64%; scroll-snap-align: center; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark">North Office</div>
+  <nav class="mono"><a href="#">Work</a><a href="#">Studio</a><a href="#">Contact</a></nav>
+</header>
+
+<main class="stage">
+  <div class="intro">
+    <div class="mono">Contact · Malmö, 2026</div>
+    <h1 class="display">Let's make the <em>next</em> thing.</h1>
+    <p>Brand, product and the motion in between. Pick a way in. We answer within a working day.</p>
+    <div class="meter mono"><span class="muted">Cursor speed</span><span class="meter__bar"><span class="meter__fill"></span></span></div>
+  </div>
+
+  <div class="tilt-row">
+    <a class="tilt-card tilt-card--accent" href="#call" data-momentum>
+      <div class="tilt-card__body">
+        <div class="tilt-card__top"><span>01</span><span>20 min</span></div>
+        <div class="tilt-card__bottom">
+          <div class="tilt-card__arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M5 3h8v8"/></svg></div>
+          <h2>Book a call</h2><p>No deck needed. Bring the problem.</p>
+        </div>
+      </div>
+    </a>
+    <a class="tilt-card" href="#mail" data-momentum>
+      <div class="tilt-card__body">
+        <div class="tilt-card__top"><span>02</span><span>Any time</span></div>
+        <div class="tilt-card__bottom">
+          <div class="tilt-card__arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M5 3h8v8"/></svg></div>
+          <h2>Write to us</h2><p>hello@northoffice.studio</p>
+        </div>
+      </div>
+    </a>
+    <a class="tilt-card tilt-card--image" href="#visit" data-momentum>
+      <div class="tilt-card__body">
+        <img class="tilt-card__media" src="media/p06.jpg" alt="" width="800" height="1000">
+        <div class="tilt-card__top" style="z-index:1"><span>03</span><span>Thu 4–7 pm</span></div>
+        <div class="tilt-card__bottom">
+          <div class="tilt-card__arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M5 3h8v8"/></svg></div>
+          <h2>Visit the studio</h2><p>Kanalgatan 14, Malmö</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</main>
+
+<div class="demo-tag"><b>25</b> Momentum tilt cards · awesome-motion-md</div>
+
+<script>
+/* Momentum tilt: cards lean toward the cursor (3D tilt) and get knocked by fast passes (2D spring). */
+function initMomentumTilt(selector = '[data-momentum]', opts = {}) {
+  const o = Object.assign({
+    tiltMax: 9,        // deg of 3D lean at the card edge
+    tiltLag: 0.12,     // s, time constant of the lean (about 0.4 s to settle)
+    stiffness: 150,    // spring: higher = snappier return
+    damping: 9,        // spring: lower = more wobble
+    push: 0.024,       // how hard a moving cursor shoves the card
+    twist: 0.9,        // how much the shove turns into rotation
+    maxShift: 28,      // px, largest slide a single brush can cause
+    maxTurn: 10,       // deg, largest turn
+  }, opts);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+
+  const cards = [...document.querySelectorAll(selector)].map((el) => ({
+    el, body: el.firstElementChild,
+    x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0,     // knock spring state
+    tx: 0, ty: 0, rx: 0, ry: 0, over: false,   // tilt target and current
+  }));
+  const ptr = { x: 0, y: 0, t: 0, speed: 0, dx: 0, dy: 0 };
+  const omega = Math.sqrt(o.stiffness);
+  const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+  let raf = 0, last = 0;
+
+  addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    const dt = Math.max(8, now - ptr.t);
+    const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+    ptr.speed = ptr.t ? Math.min(6, Math.hypot(dx, dy) / dt) : 0; // px per ms
+    ptr.dx = dx; ptr.dy = dy;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = now;
+  }, { passive: true });
+
+  cards.forEach((c) => {
+    c.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { c.over = true; wake(); } });
+    c.el.addEventListener('pointerleave', () => { c.over = false; c.tx = c.ty = 0; wake(); });
+    c.el.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const b = c.el.getBoundingClientRect();
+      const nx = ((e.clientX - b.left) / b.width) * 2 - 1;  // -1 .. 1 across the card
+      const ny = ((e.clientY - b.top) / b.height) * 2 - 1;
+      c.tx = -ny * o.tiltMax;                                // the edge under the cursor dips away
+      c.ty = nx * o.tiltMax;
+      // Shove: drag force grows with speed squared, so slow passes barely move the card.
+      const k = ptr.speed * o.push * 60;
+      c.vx += ptr.dx * k; c.vy += ptr.dy * k;
+      c.vr += (nx * ptr.dy - ny * ptr.dx) * k * o.twist;      // torque = r x F
+      limit(c);
+      wake();
+    });
+    c.el.addEventListener('pointerdown', (e) => {            // touch: a tap gives a small wobble
+      if (e.pointerType === 'touch') { c.vr += (Math.random() < 0.5 ? -1 : 1) * 90; limit(c); wake(); }
+    });
+  });
+
+  // Cap velocities (not positions) so a hard shove still swings smoothly, never sticks at a limit.
+  function limit(c) {
+    c.vx = clamp(c.vx, o.maxShift * omega); c.vy = clamp(c.vy, o.maxShift * omega);
+    c.vr = clamp(c.vr, o.maxTurn * omega);
+  }
+  function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+  function tick(now) {
+    const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now;  // rAF time can precede the wake time
+    const ease = 1 - Math.exp(-dt / o.tiltLag);
+    let moving = false;
+    for (const c of cards) {
+      // damped spring back to rest (semi-implicit Euler)
+      c.vx += (-o.stiffness * c.x - o.damping * c.vx) * dt;
+      c.vy += (-o.stiffness * c.y - o.damping * c.vy) * dt;
+      c.vr += (-o.stiffness * c.r - o.damping * c.vr) * dt;
+      c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt;
+      c.rx += (c.tx - c.rx) * ease;
+      c.ry += (c.ty - c.ry) * ease;
+      c.el.style.transform = `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0) rotate(${c.r.toFixed(2)}deg)`;
+      c.body.style.transform = `rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg)`;
+      const energy = Math.abs(c.x) + Math.abs(c.y) + Math.abs(c.r) + Math.abs(c.vx) / 20 + Math.abs(c.vy) / 20 + Math.abs(c.vr) / 20
+        + Math.abs(c.tx - c.rx) + Math.abs(c.ty - c.ry);
+      if (c.over || energy > 0.02) moving = true;
+    }
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  }
+  return { cards, pointer: ptr };
+}
+
+const tilt = initMomentumTilt();
+
+/* demo dressing: live cursor-speed meter */
+(() => {
+  const fill = document.querySelector('.meter__fill');
+  let shown = 0;
+  (function loop() {
+    const p = tilt ? tilt.pointer : { speed: 0, t: 0 };
+    const live = performance.now() - p.t < 80 ? p.speed : 0;
+    shown += (live - shown) * 0.15;
+    fill.style.transform = `scaleX(${Math.min(1, shown / 3.5).toFixed(3)})`;
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* autoplay: smooth path through points. Same idea as Autoplay.path, but time-based over short moveTo
+   steps, so a first frame stamped before performance.now() can't break it. */
+const AP = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointermove', (e) => { AP.x = e.clientX; AP.y = e.clientY; }, true);
+async function glide(points, ms) {
+  if (!Autoplay.enabled) return;
+  const P = [[AP.x, AP.y], ...points.map(([x, y]) => [x <= 1 ? x * innerWidth : x, y <= 1 ? y * innerHeight : y])];
+  const n = P.length - 1, t0 = performance.now();
+  for (let t = 0; t < 1; t = Math.min(1, (performance.now() - t0) / ms)) {
+    const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
+    const cr = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u);
+    await Autoplay.moveTo(Math.max(2, cr(0)), Math.max(2, cr(1)), 16, 'linear');
+  }
+  await Autoplay.moveTo(Math.max(2, P[n][0]), Math.max(2, P[n][1]), 16, 'linear');
+}
+
+/* autoplay showcase: fast brush, slow lean, fast brush back */
+Autoplay.loop(async () => {
+  await Autoplay.moveTo(0.38, 0.7, 400);
+  await Autoplay.wait(250);
+  await Autoplay.moveTo(1290, 0.6, 520, 'linear');           // fast pass, left to right
+  await Autoplay.wait(900);
+  await Autoplay.moveTo(0.78, 0.86, 700);
+  await glide([[0.73, 0.62], [0.63, 0.45], [0.7, 0.3], [0.78, 0.5]], 2200); // slow lean on card 2
+  await Autoplay.wait(300);
+  await Autoplay.moveTo(1240, 690, 600);
+  await Autoplay.wait(200);
+  await Autoplay.moveTo(0.4, 0.3, 560, 'linear');           // fast diagonal back
+  await Autoplay.wait(1100);
+});
+</script>
+</body>
+</html>

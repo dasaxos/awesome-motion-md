@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23 · Card fan · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .fan-copy { position: absolute; left: 40px; right: 40px; top: 96px; display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .fan-copy h1 { margin: 10px 0 0; font-size: clamp(40px, 6vw, 84px); }
+  .fan-copy h1 i { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
+  .fan-copy .meta { text-align: right; }
+  .fan-copy .meta b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.03em; font-family: var(--font-sans); color: var(--ink); text-transform: none; }
+  .hint { transition: opacity 0.4s; } .is-dealt .hint { opacity: 0; }
+  .after { padding: 120px 40px 160px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border-top: 1px solid var(--line); }
+  .after h2 { margin: 0; font-size: clamp(34px, 4.4vw, 60px); }
+  .after p { max-width: 34ch; font-size: 19px; margin: 0 0 24px; }
+  .after a.btn { display: inline-block; padding: 14px 22px; border-radius: 99px; background: var(--ink); color: var(--paper); text-decoration: none; }
+
+  /* ---------- effect: card fan ---------- */
+  .fan { position: relative; height: 100vh; overflow: hidden; }
+  .fan-stage { position: absolute; inset: 0; }
+  .fan-cards { list-style: none; margin: 0; padding: 0; }
+  .fan-card {
+    --w: clamp(150px, min(21vw, 37vh), 300px);
+    position: absolute; left: 50%; bottom: 14vh; width: var(--w); aspect-ratio: 5 / 7; margin-left: calc(var(--w) / -2);
+    container-type: inline-size; will-change: transform;
+  }
+  .fan-card__face {
+    display: flex; flex-direction: column; height: 100%; padding: 6cqw; border-radius: 6cqw;
+    background: var(--card, #fbf9f4); color: var(--card-ink, #111); text-decoration: none;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 30px 60px -34px rgb(0 0 0 / 0.55);
+    transition: translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.5s;
+  }
+  .fan-card__face:is(:hover, .is-hover, :focus-visible) { translate: 0 -7%; box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 44px 70px -34px rgb(0 0 0 / 0.6); }
+  .fan-card__face:focus-visible { outline: 3px solid #ff5b1f; outline-offset: 4px; }
+  .fan-card__head { display: flex; justify-content: space-between; font: 600 5cqw/1 var(--font-mono); text-transform: uppercase; }
+  .fan-card__img { flex: 1; min-height: 0; margin: 5cqw 0; border-radius: 3cqw; overflow: hidden; }
+  .fan-card__img img { width: 100%; height: 100%; object-fit: cover; }
+  .fan-card h3 { margin: 0; font: 400 12.5cqw/0.95 var(--font-serif); letter-spacing: -0.01em; }
+  .fan-card p { margin: 2.5cqw 0 0; font: 4.4cqw/1.3 var(--font-mono); text-transform: uppercase; opacity: 0.65; }
+  html:not(.js) .fan { height: auto; padding-bottom: 60px; }
+  html:not(.js) .fan-stage { position: static; padding-top: 300px; }
+  html:not(.js) .fan-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  html:not(.js) .fan-card { position: relative; left: auto; bottom: auto; margin: 0; }
+
+  @media (max-width: 760px) {
+    .top { padding: 20px; } .top nav a:not(:last-child) { display: none; }
+    .fan-copy { left: 20px; right: 20px; top: 76px; flex-direction: column; align-items: start; }
+    .fan-copy .meta { text-align: left; }
+    .fan-card { --w: 46vw; bottom: 20vh; }
+    .after { grid-template-columns: 1fr; padding: 80px 20px 120px; }
+  }
+</style>
+</head>
+<body>
+  <section class="fan" aria-label="This season's roasts">
+    <header class="top">
+      <div class="brand">Halden <i>Coffee</i></div>
+      <nav class="mono"><a href="#">Shop</a><a href="#">Roastery</a><a href="#">Subscribe</a></nav>
+    </header>
+    <div class="fan-copy">
+      <div><p class="mono muted">Winter 2026 · five roasts</p><h1 class="display">This season's <i>hand.</i></h1></div>
+      <p class="meta mono muted"><b class="fan-count">1 of 5</b><span class="hint">Scroll to deal</span></p>
+    </div>
+    <div class="fan-stage">
+      <ul class="fan-cards">
+        <li class="fan-card"><a class="fan-card__face" href="#field-day" style="--card:#fbf9f4"><span class="fan-card__head"><span>01</span><span>Light</span></span><span class="fan-card__img"><img src="media/p05.jpg" alt=""></span><h3>Field Day</h3><p>Apricot · black tea</p></a></li>
+        <li class="fan-card"><a class="fan-card__face" href="#low-sun" style="--card:#ff5b1f"><span class="fan-card__head"><span>02</span><span>Medium</span></span><span class="fan-card__img"><img src="media/p03.jpg" alt=""></span><h3>Low Sun</h3><p>Plum · brown sugar</p></a></li>
+        <li class="fan-card"><a class="fan-card__face" href="#long-table" style="--card:#fbf9f4"><span class="fan-card__head"><span>03</span><span>Medium</span></span><span class="fan-card__img"><img src="media/p09.jpg" alt=""></span><h3>Long Table</h3><p>Hazelnut · cocoa</p></a></li>
+        <li class="fan-card"><a class="fan-card__face" href="#slow-sunday" style="--card:#e6e1d8"><span class="fan-card__head"><span>04</span><span>Dark</span></span><span class="fan-card__img"><img src="media/p14.jpg" alt=""></span><h3>Slow Sunday</h3><p>Fig · molasses</p></a></li>
+        <li class="fan-card"><a class="fan-card__face" href="#night-shift" style="--card:#111; --card-ink:#f1eee8"><span class="fan-card__head"><span>05</span><span>Dark</span></span><span class="fan-card__img"><img src="media/p06.jpg" alt=""></span><h3>Night Shift</h3><p>Cherry · smoke</p></a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="after">
+    <h2 class="display">Roasted on Monday,<br>on your table by <i class="serif">Thursday.</i></h2>
+    <div><p>Every roast ships within 48 hours of leaving the drum. Pick one, or take the whole hand as a tasting set.</p><a class="btn mono" href="#">Order the tasting set</a></div>
+  </section>
+  <div class="demo-tag"><b>23</b> Card fan · awesome-motion-md</div>
+
+<script>
+document.documentElement.classList.add('js');
+gsap.registerPlugin(ScrollTrigger);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* smooth scroll (standard Lenis + ScrollTrigger hookup) */
+if (!reduceMotion) {
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+}
+
+/* ---------- effect: card fan ---------- */
+const CardFan = (() => {
+  const section = document.querySelector('.fan');
+  const cards = [...section.querySelectorAll('.fan-card')];
+  const N = cards.length;
+  const CFG = {
+    radius: 8,          // pivot sits this many card widths below the card tops
+    spacing: 0.72,      // card centres sit this many card widths apart on the arc
+    scrollPerCard: 0.7, // viewport heights of scroll per dealt card
+    ease: 'elastic.out(1, 0.55)', duration: 0.9,
+  };
+  let step = 0, dealt = -1, onDeal = () => {};
+
+  // the angle between neighbours, from the arc radius and the room we have
+  function measure() {
+    const w = cards[0].offsetWidth, h = cards[0].offsetHeight, r = w * CFG.radius;
+    const room = (innerWidth - 48 - w) / (N - 1);
+    step = (Math.min(w * CFG.spacing, room) / (r - h / 2)) * (180 / Math.PI);
+    gsap.set(cards, { transformOrigin: `50% ${r}px` });
+  }
+
+  // n cards dealt: card i sits in slot min(i, n - 1); the slots are centred, so the fan stays centred
+  function pose(i, n) {
+    const slot = Math.min(i, n - 1), inDeck = i - slot;             // cards still in the deck sit under the newest one
+    const jitter = inDeck ? ((i * 7) % 5 - 2) * 0.5 : 0;           // a slightly messy deck
+    return { rotation: (slot - (n - 1) / 2) * step + jitter, y: -Math.min(inDeck, 4) * 2 };
+  }
+
+  function deal(n, instant = false) {
+    if (n === dealt) return;
+    const grew = n > dealt;
+    dealt = n;
+    section.classList.toggle('is-dealt', n === N);
+    onDeal(n);
+    cards.forEach((card, i) => {
+      const to = pose(i, n);
+      if (instant || reduceMotion) return gsap.set(card, { ...to, scale: 1 });
+      gsap.to(card, { ...to, duration: CFG.duration, ease: CFG.ease, overwrite: 'auto' });
+    });
+    if (instant || reduceMotion || !grew) return;
+    const deck = cards.slice(n - 1);                                // the moving deck pops a little
+    gsap.timeline({ overwrite: false })
+      .to(deck, { scale: 0.95, duration: 0.12, ease: 'power2.out' })
+      .to(deck, { scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.4)' });
+  }
+
+  measure();
+  cards.forEach((card, i) => { card.style.zIndex = i + 1; });
+
+  if (reduceMotion) {
+    deal(N, true);                                                  // final state, no pin
+  } else {
+    deal(1, true);
+    const st = ScrollTrigger.create({
+      trigger: section, start: 'top top', pin: true,
+      end: () => '+=' + innerHeight * CFG.scrollPerCard * (N - 1),
+      onUpdate: (self) => deal(1 + Math.round(self.progress * (N - 1))),   // quantised: whole cards only
+    });
+    // keyboard users tab into the deck: deal the whole hand so the focused card is visible
+    section.addEventListener('focusin', () => {
+      if (dealt === N) return;
+      if (window.lenis) window.lenis.scrollTo(st.end, { immediate: true }); else window.scrollTo(0, st.end);
+    });
+  }
+  addEventListener('resize', () => { measure(); const n = dealt; dealt = -1; deal(n, true); });
+
+  return { deal, set onDeal(fn) { onDeal = fn; fn(dealt); }, get count() { return N; } };
+})();
+
+/* ---------- page dressing: counter ---------- */
+const countEl = document.querySelector('.fan-count');
+CardFan.onDeal = (n) => { countEl.textContent = `${n} of ${CardFan.count}`; };
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  const perCard = innerHeight * 0.7;
+  A.loop(async () => {
+    await A.moveTo(0.78, 0.3, 300);
+    for (let k = 1; k < 5; k++) { await A.scrollTo(perCard * k, 520); await A.wait(520); }
+    await A.hoverEl('.fan-card:nth-child(2) .fan-card__face', 700, { dx: -50, dy: -40 });
+    await A.wait(700);
+    await A.moveTo(0.82, 0.25, 400);
+    await A.scrollTo(0, 1400);
+    await A.wait(700);
+  }, { reset: async () => { window.lenis?.scrollTo(0, { immediate: true, force: true }); CardFan.deal(1, true); await A.wait(400); } });
+}
+</script>
+</body>
+</html>

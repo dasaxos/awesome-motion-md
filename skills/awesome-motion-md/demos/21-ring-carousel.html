@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · 3D ring carousel · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  html, body { height: 100%; }
+  body { background: var(--night); color: var(--paper); overflow: hidden; }
+  .top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { display: flex; gap: 8px; }
+  .top nav span { padding: 7px 12px; border-radius: 99px; border: 1px solid rgba(241, 238, 232, 0.18); color: rgba(241, 238, 232, 0.55); }
+  .top nav span.on { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .ring-info { position: fixed; left: 40px; bottom: 54px; z-index: 5; pointer-events: none; }
+  .ring-count { color: var(--accent); }
+  .ring-title { position: relative; overflow: hidden; width: min(92vw, 1100px); height: 1em; margin: 10px 0 12px; font-size: clamp(44px, 6.6vw, 96px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; padding-bottom: 0.08em; box-sizing: content-box; }
+  .ring-title span { display: block; white-space: nowrap; }
+  .ring-title span + span { position: absolute; left: 0; top: 0; }
+  .ring-meta { color: rgba(241, 238, 232, 0.6); }
+  .ring-hint { position: fixed; right: 40px; bottom: 54px; z-index: 5; text-align: right; color: rgba(241, 238, 232, 0.6); pointer-events: none; }
+  .ring-ticks { display: flex; gap: 5px; justify-content: flex-end; margin-top: 12px; }
+  .ring-ticks i { width: 14px; height: 2px; background: rgba(241, 238, 232, 0.2); transition: background 0.3s, width 0.4s var(--ease-out); }
+  .ring-ticks i.on { width: 34px; background: var(--paper); }
+
+  /* ---------- effect: 3D ring carousel ---------- */
+  .ring-stage { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .ring-stage.is-dragging { cursor: grabbing; }
+  .ring-3d { position: absolute; left: 50%; top: 44%; transform-style: preserve-3d; }
+  .ring-card { position: absolute; left: 0; top: 0; transform-style: preserve-3d; display: block; outline: none; -webkit-user-drag: none; }
+  .ring-strip { position: absolute; backface-visibility: hidden; background-repeat: no-repeat; }
+  .ring-strip::after { content: ""; position: absolute; inset: 0; background: #0b0b0d; opacity: var(--dim, 0); }
+  .ring-card:focus-visible .ring-strip { box-shadow: inset 0 3px 0 var(--accent), inset 0 -3px 0 var(--accent); }
+  .ring-floor { position: absolute; left: 0; top: 0; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px;
+    background-image: linear-gradient(rgba(241, 238, 232, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(241, 238, 232, 0.07) 1px, transparent 1px);
+    background-size: 80px 80px; -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); pointer-events: none; }
+  /* without JS (or before it runs) the cards are a plain scrolling row */
+  .ring-3d:not(.is-ready) { position: static; display: flex; gap: 16px; overflow-x: auto; padding: 22vh 40px; }
+  .ring-3d:not(.is-ready) .ring-card { position: static; flex: 0 0 340px; }
+  .ring-3d:not(.is-ready) .ring-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; }
+  .ring-3d.is-ready .ring-card img { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .ring-3d:not(.is-ready) .ring-floor { display: none; }
+
+  @media (max-width: 760px) {
+    .top { padding: 20px; } .top nav span:not(.on) { display: none; }
+    .ring-info { left: 20px; bottom: 64px; } .ring-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">North <i>Office</i></div>
+    <nav class="mono"><span class="on">Ring</span><span>Index</span></nav>
+  </header>
+
+  <main class="ring-stage" aria-roledescription="carousel" aria-label="Projects">
+    <div class="ring-3d">
+      <div class="ring-floor"></div>
+      <a class="ring-card" href="#halden" data-title="Halden Coffee" data-meta="Identity · 2026"><img src="media/p01.jpg" alt="Halden Coffee"></a>
+      <a class="ring-card" href="#vale" data-title="Atelier Vale" data-meta="Website · 2025"><img src="media/l06.jpg" alt="Atelier Vale"></a>
+      <a class="ring-card" href="#mono" data-title="Mono Runner" data-meta="Launch film · 2026"><img src="media/p11.jpg" alt="Mono Runner"></a>
+      <a class="ring-card" href="#lumen" data-title="Lumen Baths" data-meta="Wayfinding · 2025"><img src="media/l01.jpg" alt="Lumen Baths"></a>
+      <a class="ring-card" href="#orra" data-title="Orra Skin" data-meta="Packaging · 2026"><img src="media/p08.jpg" alt="Orra Skin"></a>
+      <a class="ring-card" href="#kiln" data-title="Kiln Supply" data-meta="Retail · 2025"><img src="media/l02.jpg" alt="Kiln Supply"></a>
+      <a class="ring-card" href="#sora" data-title="Sora Hotels" data-meta="Identity · 2026"><img src="media/p04.jpg" alt="Sora Hotels"></a>
+      <a class="ring-card" href="#tide" data-title="Tidewater Press" data-meta="Editorial · 2024"><img src="media/l07.jpg" alt="Tidewater Press"></a>
+      <a class="ring-card" href="#ferry" data-title="Night Ferry" data-meta="Record label · 2025"><img src="media/p14.jpg" alt="Night Ferry"></a>
+      <a class="ring-card" href="#pell" data-title="Pell Optics" data-meta="E-commerce · 2026"><img src="media/l04.jpg" alt="Pell Optics"></a>
+      <a class="ring-card" href="#brume" data-title="Brume" data-meta="Fragrance · 2025"><img src="media/p05.jpg" alt="Brume"></a>
+      <a class="ring-card" href="#alder" data-title="Alder School" data-meta="Signage · 2024"><img src="media/l05.jpg" alt="Alder School"></a>
+    </div>
+  </main>
+
+  <div class="ring-info" aria-live="polite">
+    <span class="ring-count mono">01 / 12</span>
+    <div class="ring-title"><span>Halden Coffee</span></div>
+    <span class="ring-meta mono">Identity · 2026</span>
+  </div>
+  <div class="ring-hint mono">Drag, scroll or use &larr; &rarr;<div class="ring-ticks"></div></div>
+  <div class="demo-tag"><b>21</b> 3D ring carousel · awesome-motion-md</div>
+
+<script>
+/* ---------- effect: 3D ring carousel ---------- */
+const Ring = (() => {
+  const stage = document.querySelector('.ring-stage');
+  const ring = stage.querySelector('.ring-3d');
+  const floor = ring.querySelector('.ring-floor');
+  const cards = [...ring.querySelectorAll('.ring-card')];
+  const N = cards.length, STEP = 360 / N, STRIPS = 14;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CFG = { lerp: 0.08, introLerp: 0.04, drag: 0.075, throwMs: 260, wheel: 0.045, maxBend: 3.2, bendSpeed: 300, wave: 0.06 };
+  let R, W, H, P, rot = 0, target = 0, speed = 0, bend = 0, active = -1, intro = false, dirty = true, last = performance.now();
+  const onChange = [];
+
+  // ---- build: every card becomes STRIPS vertical slices of its image ----
+  cards.forEach((card, i) => {
+    card.dataset.angle = i * STEP;
+    const img = card.querySelector('img');
+    for (let k = 0; k < STRIPS; k++) {
+      const s = document.createElement('div');
+      s.className = 'ring-strip'; s.setAttribute('aria-hidden', 'true');
+      s.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+      card.appendChild(s);
+    }
+    img.decode?.().catch(() => {}).finally(() => layoutCard(card));
+    card.addEventListener('focus', () => goTo(i));
+  });
+
+  function layoutCard(card) {
+    const img = card.querySelector('img');
+    const ratio = img.naturalWidth / img.naturalHeight || 1.5;
+    const bw = Math.max(W, H * ratio), bh = bw / ratio;          // background-size: cover, done by hand
+    const sw = W / STRIPS;
+    [...card.querySelectorAll('.ring-strip')].forEach((s, k) => {
+      Object.assign(s.style, { width: sw + 2 + 'px', height: H + 'px', left: -sw / 2 + 'px', top: -H / 2 + 'px',
+        backgroundSize: `${bw}px ${bh}px`, backgroundPosition: `${-(bw - W) / 2 - k * sw}px ${-(bh - H) / 2}px`,
+        borderRadius: k === 0 ? '12px 0 0 12px' : k === STRIPS - 1 ? '0 12px 12px 0' : '0' });
+    });
+  }
+
+  function measure() {
+    R = Math.max(480, Math.min(1150, innerWidth * 0.82));
+    W = R * (STEP * Math.PI / 180) * 0.84;                         // 84% of the arc, 16% gap
+    H = innerWidth < 760 ? W * 1.3 : W * 0.66;
+    const D = R * 1.22;                                            // camera sits 22% of R behind the ring centre
+    P = D;                                                         // front card at its CSS size
+    stage.style.perspective = P + 'px';
+    ring.style.transform = `translateZ(${P - D + R}px)`;           // ring centre in front of the camera
+    floor.style.transform = `translate3d(0, ${H / 2 + 70}px, ${-R * 0.2}px) rotateX(90deg)`;
+    cards.forEach(layoutCard);
+    dirty = true;
+  }
+
+  const wrap180 = (a) => ((a % 360) + 540) % 360 - 180;
+
+  function render(now) {
+    const dt = Math.min(64, now - last) / 1000; last = now;
+    const k = reduceMotion ? 1 : 1 - Math.pow(1 - (intro ? CFG.introLerp : CFG.lerp), dt * 60);
+    const prev = rot;
+    rot += (target - rot) * k;
+    if (Math.abs(target - rot) < 0.002) rot = target;
+    if (intro && Math.abs(target - rot) < 2) intro = false;
+    const v = dt ? Math.abs(rot - prev) / dt : 0;                  // deg per second
+    speed += (v - speed) * 0.2;
+    bend = reduceMotion ? 0 : Math.min(1, speed / CFG.bendSpeed);
+    if (rot === target && speed < 0.05 && !dirty) return requestAnimationFrame(render);   // settled: no DOM writes
+    dirty = rot !== target;
+
+    // bend: the strips sit on a circle of radius Rb around the card centre; Rb shrinks with speed
+    const Rb = R / (1 + bend * CFG.maxBend), sw = W / STRIPS, amp = bend * CFG.wave * H;
+    const phis = [];
+    for (let s = 0; s < STRIPS; s++) phis.push(((s + 0.5 - STRIPS / 2) * sw) / Rb);
+    cards.forEach((card) => {
+      const a = wrap180(+card.dataset.angle + rot);                // 0 = front, + = right
+      const show = Math.abs(a) < 95;
+      card.style.visibility = show ? 'visible' : 'hidden';
+      if (!show) return;
+      card.style.transform = `rotateY(${-a}deg) translateZ(${-R}px)`;
+      card.style.setProperty('--dim', Math.min(0.75, Math.abs(a) / 70 + bend * 0.35).toFixed(3));
+      const strips = card.children;                                // child 0 is the <img>
+      for (let s = 0; s < STRIPS; s++) {
+        // slight vertical wave at speed; skewY follows its slope so neighbouring strips stay joined
+        const phi = phis[s], arg = (a * Math.PI) / 60 + phi * 2.2;
+        const y = amp * Math.sin(arg), slope = (amp * Math.cos(arg) * 2.2) / Rb;
+        strips[s + 1].style.transform = `translate3d(${Rb * Math.sin(phi)}px,${y}px,${Rb * (1 - Math.cos(phi))}px) rotateY(${-phi}rad) skewY(${Math.atan(slope)}rad)`;
+      }
+    });
+
+    const idx = ((Math.round(-rot / STEP) % N) + N) % N;
+    if (idx !== active) { active = idx; onChange.forEach((fn) => fn(idx, cards[idx])); }
+    requestAnimationFrame(render);
+  }
+
+  // ---- input ----
+  const snap = () => { target = Math.round(target / STEP) * STEP; };
+  function goTo(i) { target += wrap180(-i * STEP - target); }
+
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, start: target, vx: 0, lx: e.clientX, lt: e.timeStamp, moved: 0 };
+    intro = false;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag || drag.done) return;
+    const dx = e.clientX - drag.x, dt = Math.max(1, e.timeStamp - drag.lt);
+    drag.vx = drag.vx * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4;  // px per ms, smoothed
+    drag.lx = e.clientX; drag.lt = e.timeStamp; drag.moved = Math.max(drag.moved, Math.abs(dx));
+    if (drag.moved > 4) stage.classList.add('is-dragging');
+    target = drag.start + dx * CFG.drag;
+  });
+  stage.addEventListener('dragstart', (e) => e.preventDefault());   // links would start a native drag
+  const release = () => {
+    if (!drag || drag.done) return;
+    target += drag.vx * CFG.throwMs * CFG.drag;                     // fling, then land on a card
+    snap();
+    stage.classList.remove('is-dragging');
+    drag.done = true; setTimeout(() => { drag = null; }, 0);
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  stage.addEventListener('click', (e) => {
+    const card = e.target.closest('.ring-card');
+    if (!card) return;
+    const i = cards.indexOf(card), dragged = drag && drag.moved > 6;
+    if (dragged || i !== active) e.preventDefault();               // only a plain click on the front card follows its link
+    if (!dragged && i !== active) goTo(i);                         // side card: bring it to the front
+  });
+  let wheelTimer;
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    target -= d * CFG.wheel; intro = false;
+    clearTimeout(wheelTimer); wheelTimer = setTimeout(snap, 140);
+  }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { target = Math.round(target / STEP) * STEP - STEP; }
+    if (e.key === 'ArrowLeft') { target = Math.round(target / STEP) * STEP + STEP; }
+  });
+
+  measure();
+  addEventListener('resize', measure);
+  ring.classList.add('is-ready');
+  requestAnimationFrame(render);
+
+  function spinIn(turns = 0.9, index = 0) {                         // load intro: fast spin that glides to a stop
+    if (reduceMotion) return;
+    target = rot + wrap180(-index * STEP - rot);
+    rot = target + 360 * turns; intro = true;
+  }
+  spinIn();
+  return { onChange, spinIn, goTo, get active() { return active; } };
+})();
+
+/* ---------- page dressing: title roll + ticks ---------- */
+(() => {
+  const title = document.querySelector('.ring-title'), count = document.querySelector('.ring-count');
+  const meta = document.querySelector('.ring-meta'), ticks = document.querySelector('.ring-ticks');
+  const n = document.querySelectorAll('.ring-card').length;
+  ticks.innerHTML = '<i></i>'.repeat(n);
+  const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastIdx = 0;
+  Ring.onChange.push((i, card) => {
+    count.textContent = `${String(i + 1).padStart(2, '0')} / ${n}`;
+    meta.textContent = card.dataset.meta;
+    [...ticks.children].forEach((t, k) => t.classList.toggle('on', k === i));
+    const old = title.lastElementChild;
+    if (old && old.textContent === card.dataset.title) return;
+    const dir = ((i - lastIdx + n) % n) <= n / 2 ? 1 : -1; lastIdx = i;
+    const span = document.createElement('span'); span.textContent = card.dataset.title;
+    title.appendChild(span);
+    if (reduce || !old) { old?.remove(); return; }
+    old.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-105 * dir}%)` }], { duration: 550, easing: ease, fill: 'forwards' }).finished.then(() => old.remove());
+    span.animate([{ transform: `translateY(${105 * dir}%)` }, { transform: 'translateY(0)' }], { duration: 650, easing: ease });
+    while (title.children.length > 2) title.firstElementChild.remove();
+  });
+})();
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  A.loop(async () => {
+    await A.moveTo(0.5, 0.5, 400);
+    await A.wait(1700);                                      // the spin-in glides to a stop
+    await A.drag([[0.38, 0.47], [0.2, 0.46]], 420);          // quick throw to the left
+    await A.wait(1500);
+    await A.wheel(420, 8, 450);                              // two wheel steps
+    await A.wait(1400);
+    await A.moveTo(0.9, 0.46, 700);                          // click the card on the right
+    await A.click();
+    await A.wait(1300);
+    await A.moveTo(0.42, 0.5, 500);
+    await A.drag([[0.6, 0.5], [0.86, 0.52]], 380);           // throw back the other way
+    await A.wait(1400);
+  }, { reset: async () => Ring.spinIn(0.9) });
+}
+</script>
+</body>
+</html>

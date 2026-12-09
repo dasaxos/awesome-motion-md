@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 Line mask reveal · awesome-motion-md</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- effect: line mask reveal ---------- */
+  .js [data-reveal] { visibility: hidden; animation: reveal-failsafe 0s 3s forwards; }   /* JS reveals each block once it is split */
+  @keyframes reveal-failsafe { to { visibility: visible; } }
+  .reveal-line-mask { padding-bottom: 0.1em; margin-bottom: -0.1em; }   /* room for descenders inside the mask */
+
+  /* variant: staircase block wipe */
+  [data-reveal="wipe"] .reveal-line { position: relative; width: fit-content; }
+  .wipe-block { position: absolute; inset: -0.04em -0.08em; background: var(--wipe, #ff5b1f); transform: scaleX(0); transform-origin: 0 50%; }
+
+  /* ---------- page dressing ---------- */
+  .wrap { padding: 0 4vw; }
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 24px 4vw; }
+  .nav b { font-weight: 600; letter-spacing: -0.02em; font-size: 17px; }
+  .label { display: flex; gap: 14px; align-items: center; margin-bottom: 5vh; }
+  .label i { width: 32px; height: 1px; background: currentColor; }
+  section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 12vh 4vw; }
+  .hero { min-height: calc(100vh - 70px); justify-content: flex-end; padding-bottom: 9vh; }
+  .hero h1 { font-size: clamp(46px, 7.4vw, 124px); margin: 0; max-width: 15ch; }
+  .hero h1 em, .flip h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .hero-foot { display: flex; justify-content: space-between; gap: 4vw; margin-top: 6vh; align-items: flex-end; }
+  .hero-foot p { max-width: 42ch; margin: 0; font-size: 18px; color: var(--muted); }
+  .wipe { background: var(--night); color: var(--paper); }
+  .wipe h2 { max-width: 12.5ch; font-size: clamp(44px, 8.6vw, 150px); font-weight: 800; letter-spacing: -0.04em; line-height: 0.92; text-transform: uppercase; margin: 0; }
+  .wipe-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; margin-top: 8vh; }
+  .wipe-foot p { margin: 0; color: rgba(241,238,232,.62); max-width: 40ch; }
+  .flip h2 { font-size: clamp(52px, 9vw, 160px); font-weight: 600; letter-spacing: -0.05em; line-height: 0.92; margin: 0; }
+  .flip-body { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4vw; margin-top: 8vh; align-items: end; }
+  .flip-body img { width: 100%; height: 38vh; object-fit: cover; border-radius: 6px; }
+  .flip-body p { font-size: clamp(20px, 2vw, 28px); line-height: 1.3; margin: 0; letter-spacing: -0.01em; }
+  footer { padding: 8vh 4vw 12vh; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+  @media (max-width: 720px) {
+    .hero-foot, .wipe-foot, .flip-body { grid-template-columns: 1fr; display: grid; }
+  }
+</style>
+</head>
+<body>
+<header class="nav"><b>North Office Journal</b><span class="mono muted">Issue 07 · Winter</span></header>
+<main>
+  <section class="hero">
+    <div class="label mono muted"><i></i>Line mask</div>
+    <h1 class="display" data-reveal="lines">Everything we make starts as a <em>sentence</em> we can say out loud.</h1>
+    <div class="hero-foot">
+      <p data-reveal="lines">This issue is about writing before drawing: the briefs, notes and one-line promises behind six projects from the last year.</p>
+      <span class="mono muted">Scroll</span>
+    </div>
+  </section>
+
+  <section class="wipe" id="wipe">
+    <div class="label mono"><i></i>Staircase block wipe</div>
+    <h2 data-reveal="wipe">We set type like we mean it, one line at a time.</h2>
+    <div class="wipe-foot">
+      <p>A headline is a promise with a deadline. We write ten, keep one, and set it big enough that nobody can pretend they missed it.</p>
+      <p class="mono">Essay · 6 min</p>
+    </div>
+  </section>
+
+  <section class="flip" id="flip">
+    <div class="label mono muted"><i></i>3D flip-up</div>
+    <h2 data-reveal="flip">Slow work <em>ages</em> well. Fast work just ages.</h2>
+    <div class="flip-body">
+      <img src="media/l03.jpg" alt="Abstract warm grey artwork">
+      <p data-reveal="lines">The ferry signage we drew in 2019 is still on every pier. Nobody has asked us to redesign it, which is the best review we have ever had.</p>
+    </div>
+  </section>
+</main>
+<footer class="mono muted"><span>North Office Journal</span><span>Oslo · 2026</span></footer>
+<div class="demo-tag"><b>06</b> Line mask reveal · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger, SplitText);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((t) => lenis.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+window.lenis = lenis;
+
+// in the hero, play on load; further down, play when the block's top reaches 85% of the viewport
+const trigger = (el) => (el.closest('.hero') ? {} : {
+  scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reset' },
+});
+
+const builders = {
+  // lines rise 100% from behind their own mask
+  lines: (self, el) => gsap.from(self.lines, {
+    yPercent: 100, duration: 1, ease: 'expo.out', stagger: 0.09, ...trigger(el),
+  }),
+  // a block covers each line, the text appears under it, the block leaves to the right
+  wipe: (self, el) => {
+    const tl = gsap.timeline(trigger(el));
+    self.lines.forEach((line, i) => {
+      line.innerHTML = `<span class="wipe-text">${line.innerHTML}</span><span class="wipe-block"></span>`;
+      const text = line.firstChild, block = line.lastChild;
+      tl.set(text, { opacity: 0 }, 0)
+        .fromTo(block, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.35, ease: 'power4.inOut' }, i * 0.09)
+        .set(text, { opacity: 1 })
+        .set(block, { transformOrigin: '100% 50%' })
+        .to(block, { scaleX: 0, duration: 0.35, ease: 'power4.inOut' });
+    });
+    return tl;
+  },
+  // lines flip up from a card tilted back on the X axis
+  flip: (self, el) => gsap.from(self.lines, {
+    rotationX: -80, yPercent: 60, opacity: 0, transformOrigin: '50% 100%', transformPerspective: 900,
+    duration: 0.9, ease: 'expo.out', stagger: 0.12, ...trigger(el),
+  }),
+};
+
+document.fonts.ready.then(() => {
+  document.querySelectorAll('[data-reveal]').forEach((el) => {
+    const kind = el.dataset.reveal;
+    gsap.set(el, { visibility: 'visible' });
+    if (reduce) return;   // text simply stays where it is
+    SplitText.create(el, {
+      type: 'lines',
+      linesClass: 'reveal-line',
+      mask: kind === 'lines' ? 'lines' : false,
+      autoSplit: true,        // re-split on resize and font changes, keeps the animation in sync
+      onSplit: (self) => builders[kind](self, el),
+    });
+  });
+  ScrollTrigger.refresh();
+  if (Autoplay.enabled && !reduce) runShowcase();
+});
+
+function runShowcase() {
+  Autoplay.cursor(false);
+  Autoplay.loop(async () => {
+    await Autoplay.wait(2600);
+    await Autoplay.scrollTo('#wipe', 1300);
+    await Autoplay.wait(2300);
+    await Autoplay.scrollTo('#flip', 1300);
+    await Autoplay.wait(2200);
+    lenis.scrollTo(0, { immediate: true, force: true });
+    ScrollTrigger.update();
+    // replay the hero: restart its load tweens
+    document.querySelectorAll('.hero [data-reveal]').forEach((el) => {
+      gsap.getTweensOf(el.querySelectorAll('.reveal-line')).forEach((t) => t.restart());
+    });
+  });
+}
+</script>
+</body>
+</html>

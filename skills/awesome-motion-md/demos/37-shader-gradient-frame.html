@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37 · Shader gradient frame · awesome-motion-md</title>
+<script>
+  // Hide the page under the loader before first paint; a failsafe shows it if the script never runs.
+  document.documentElement.classList.add('js-frame');
+  setTimeout(() => { if (!window.frameReady) document.documentElement.classList.remove('js-frame'); }, 3000);
+</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  :root { --frame: 12px; --radius: 16px; --sheet: var(--paper); }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body { background: var(--sheet); overflow-x: hidden; }
+
+  /* The loader canvas sits on top of everything; JS clips a hole in it so only a thin frame stays visible. */
+  .frame-gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; display: none;
+    background: radial-gradient(120% 90% at 35% 110%, #5a2a14 0%, transparent 55%), linear-gradient(160deg, #0e0e10 30%, #0b2a30); }
+  .js-frame .frame-gl { display: block; }
+
+  .page { padding: var(--frame); min-height: 100vh; }
+  .js-frame .page { visibility: hidden; }
+  .is-ready .page { visibility: visible; }
+
+  /* Header */
+  .bar { position: sticky; top: var(--frame); z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 16px 20px; background: var(--sheet); border-radius: var(--radius) var(--radius) 0 0; }
+  .bar nav { display: flex; gap: 22px; }
+  .bar nav:last-child { justify-content: flex-end; }
+  .bar a { font: 500 11px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; }
+  .bar a:is(:hover, .is-hover) { color: var(--accent); }
+  .bar .logo { font: 700 24px/1 var(--font-sans); text-transform: none; font-size: 24px; letter-spacing: -0.06em; text-decoration: none; }
+  .bar .logo span { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: -0.02em; margin-left: 2px; }
+
+  /* Hero */
+  .hero { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 34px 20px 26px; }
+  .hero h1 { margin: 0; font-size: clamp(38px, 5.4vw, 84px); font-weight: 600; letter-spacing: -0.05em; line-height: .92; }
+  .hero h1 em { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+  .ln { display: block; overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+  .ln > span { display: block; }
+  .hero__meta { font: 11px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: right; white-space: nowrap; }
+
+  /* Reel grid */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 10px; }
+  .tile { position: relative; display: block; text-decoration: none; color: #fff; border-radius: 10px; overflow: hidden; background: var(--paper-2); }
+  .tile--big { grid-column: span 2; grid-row: span 2; }
+  .tile--wide { grid-column: span 2; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; transition: transform 1s var(--ease-out); }
+  .tile--wide img { aspect-ratio: 16 / 10; }
+  .tile--big img { aspect-ratio: auto; position: absolute; inset: 0; }
+  .tile:is(:hover, .is-hover, :focus-visible) img { transform: scale(1.06); }
+  .tile__cap { position: absolute; left: 14px; right: 14px; bottom: 12px; margin: 0; display: flex; justify-content: space-between; gap: 12px; align-items: end; }
+  .tile__cap b { font-size: clamp(16px, 1.6vw, 22px); font-weight: 600; letter-spacing: -0.03em; }
+  .tile__cap span { font: 10px/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; opacity: .85; text-align: right; }
+  .tile__play { position: absolute; top: 12px; left: 12px; font: 600 10px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ink); background: var(--paper); border-radius: 99px; padding: 7px 10px; transform: scale(.6); opacity: 0;
+    transition: transform .45s var(--ease-out), opacity .3s; }
+  .tile:is(:hover, .is-hover, :focus-visible) .tile__play { transform: scale(1); opacity: 1; }
+
+  /* Directors list */
+  .dirs { padding: 70px 20px 30px; }
+  .dirs h2 { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 18px; }
+  .dirs ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .dirs li { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .dirs li b { font-size: clamp(26px, 3.4vw, 46px); font-weight: 500; letter-spacing: -0.045em; }
+  .dirs li span { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; padding: 60px 20px 30px; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; }
+
+  .replay { position: fixed; right: calc(var(--frame) + 14px); bottom: calc(var(--frame) + 12px); z-index: 60; font: 11px var(--font-mono);
+    text-transform: uppercase; letter-spacing: .04em; background: var(--sheet); border: 1px solid currentColor; color: var(--ink);
+    border-radius: 99px; padding: 7px 12px; cursor: pointer; }
+  .is-autoplay .replay { display: none; }
+  .demo-tag { left: calc(var(--frame) + 14px); bottom: calc(var(--frame) + 12px); }
+
+  @media (max-width: 720px) {
+    :root { --frame: 8px; --radius: 12px; }
+    .bar nav:first-child a:not(:first-child), .bar nav:last-child a:not(:first-child) { display: none; }
+    .hero { flex-direction: column; align-items: start; }
+    .hero__meta { text-align: left; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .tile--big { grid-row: span 1; }
+    .tile--big img { position: static; aspect-ratio: 16 / 10; }
+    .replay { bottom: calc(var(--frame) + 38px); }
+  }
+</style>
+</head>
+<body>
+<canvas class="frame-gl" data-frame aria-hidden="true"></canvas>
+
+<main class="page" data-page>
+  <header class="bar">
+    <nav aria-label="Primary"><a href="#" data-in>Work</a><a href="#" data-in>Directors</a><a href="#" data-in>About</a></nav>
+    <a class="logo" href="#" data-in aria-label="Kessel Pictures home">kessel<span>pictures</span></a>
+    <nav aria-label="Social"><a href="#" data-in>Contact</a><a href="#" data-in>Vimeo</a><a href="#" data-in>Lisbon</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1><span class="ln"><span>Films for people who</span></span><span class="ln"><span>stay for the <em>credits.</em></span></span></h1>
+    <p class="hero__meta" data-in>Production company<br>Lisbon · London · 14 directors</p>
+  </section>
+
+  <section class="grid" aria-label="Recent work">
+    <a class="tile tile--big" href="#" data-tile><img src="media/l02.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Tidewater</b><span>Ana Ruiz<br>Brand film</span></p></a>
+    <a class="tile" href="#" data-tile><img src="media/p07.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Night Bus</b><span>Theo Marsh</span></p></a>
+    <a class="tile" href="#" data-tile><img src="media/p04.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Gold Hour</b><span>Ines Vale</span></p></a>
+    <a class="tile" href="#" data-tile><img src="media/p01.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Ember</b><span>Kofi Dane</span></p></a>
+    <a class="tile" href="#" data-tile><img src="media/p06.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Shallows</b><span>Mara Lind</span></p></a>
+    <a class="tile tile--wide" href="#" data-tile><img src="media/l06.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Blue Line</b><span>Theo Marsh<br>Music video</span></p></a>
+    <a class="tile" href="#" data-tile><img src="media/p16.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Long Table</b><span>Ines Vale</span></p></a>
+    <a class="tile" href="#" data-tile><img src="media/p08.jpg" alt=""><i class="tile__play">Play reel</i><p class="tile__cap"><b>Red Room</b><span>Ana Ruiz</span></p></a>
+  </section>
+
+  <section class="dirs">
+    <h2>Directors</h2>
+    <ul>
+      <li><b>Ana Ruiz</b><span>Brand · Narrative</span></li>
+      <li><b>Theo Marsh</b><span>Music · Fashion</span></li>
+      <li><b>Ines Vale</b><span>Documentary</span></li>
+      <li><b>Kofi Dane</b><span>Sport · Brand</span></li>
+    </ul>
+  </section>
+  <footer class="foot"><span>Kessel Pictures</span><span>hello@kessel.example</span></footer>
+</main>
+
+<button class="replay" type="button" data-replay>Replay loader</button>
+<div class="demo-tag"><b>37</b> Shader gradient frame · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+const canvas = document.querySelector('[data-frame]');
+const page = document.querySelector('[data-page]');
+const RES = 0.6;                 // the gradient is soft, so render it at 60% size and let the browser upscale
+const S = { p: 0, word: 0, fade: 0, hole: 1, speed: 1 };   // hole: 1 = below the screen, 0 = docked
+
+let lenis;
+if (!reduce) {
+  lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+}
+
+// ---------- WebGL gradient ----------
+const VERT = `attribute vec2 a; varying vec2 vUv; void main(){ vUv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`;
+const FRAG = `precision mediump float;
+varying vec2 vUv;
+uniform vec2 uRes; uniform float uTime, uP, uWord; uniform sampler2D uText;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
+float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 7.1; a *= .5; } return v; }
+void main(){
+  vec2 p = (vUv - .5) * vec2(uRes.x / uRes.y, 1.);
+  float t = uTime * .05;
+  vec2 q = vec2(fbm(p * 1.1 + t), fbm(p * 1.1 - t + 4.2));
+  float n = fbm(p * .9 + q * 1.7 + vec2(t * .6, -t * .4));
+  vec3 light = mix(vec3(.945, .933, .91), vec3(.80, .835, .85), smoothstep(.35, .85, n + p.x * .35 + p.y * .2));
+  vec3 dark = mix(vec3(.03, .033, .045), vec3(.015, .16, .19), smoothstep(.3, .9, n + p.x * .55 + p.y * .25));
+  vec2 g = (vUv - vec2(.36 + .08 * sin(t * 4.), -.08)) * vec2(1., 1.5);
+  float glow = smoothstep(.85, .0, length(g) - .25 * n);
+  dark += vec3(1., .36, .12) * glow * glow * (.55 + .35 * n);
+  vec3 col = mix(light, dark, uP);
+  float m = texture2D(uText, vUv).r;
+  vec2 d = vec2(-2., 2.) / uRes;                       // light from the top left
+  float tl = texture2D(uText, vUv + d).r, br = texture2D(uText, vUv - d).r;
+  col *= 1. - .14 * m * uWord;                           // pressed in: a little darker
+  col -= .06 * max(m - tl, 0.) * uWord;                  // shadow on the top-left inner wall
+  col += .09 * max(m - br, 0.) * uWord;                  // light catches the bottom-right inner wall
+  col += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .04;
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+let U = {}, textCanvas = document.createElement('canvas'), tex;
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['uRes', 'uTime', 'uP', 'uWord', 'uText'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.uniform1i(U.uText, 0);
+}
+
+// The wordmark is drawn once into a 2D canvas; the shader debosses it by comparing the mask with shifted copies.
+function drawWordmark() {
+  const w = canvas.width, h = canvas.height, c = textCanvas.getContext('2d');
+  textCanvas.width = w; textCanvas.height = h;
+  const size = Math.min(w * 0.2, h * 0.34);
+  c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+  c.filter = `blur(${Math.max(1, size * 0.012)}px)`;
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `700 ${size}px "Inter Tight", sans-serif`;
+  c.letterSpacing = `${-size * 0.04}px`;
+  c.fillText('kessel', w / 2, h * 0.5);
+  if (gl) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, textCanvas); }
+}
+
+function resize() {
+  canvas.width = Math.max(2, Math.round(innerWidth * RES));
+  canvas.height = Math.max(2, Math.round(innerHeight * RES));
+  if (gl) { gl.viewport(0, 0, canvas.width, canvas.height); drawWordmark(); }
+  clip();
+}
+
+// Clip the canvas to "screen minus a rounded hole". The hole is the page sheet; S.hole slides it up from below.
+function clip() {
+  const W = innerWidth, H = innerHeight, f = parseFloat(getComputedStyle(root).getPropertyValue('--frame')) || 12;
+  const r = parseFloat(getComputedStyle(root).getPropertyValue('--radius')) || 16;
+  const off = S.hole * (H + 40), x0 = f, x1 = W - f, y0 = f + off, y1 = H - f + off;
+  canvas.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z M${x0 + r} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${y0 + r}V${y1 - r}` +
+    `A${r} ${r} 0 0 1 ${x1 - r} ${y1}H${x0 + r}A${r} ${r} 0 0 1 ${x0} ${y1 - r}V${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}Z")`;
+  page.style.transform = off ? `translateY(${off}px)` : '';
+}
+
+let time = 7, last = performance.now(), running = false;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const v = lenis ? Math.min(Math.abs(lenis.velocity), 60) : 0;
+  S.speed += ((1 + v * 0.12) - S.speed) * 0.08;   // the flow speeds up while you scroll
+  time += dt * S.speed;
+  draw();
+  if (running) requestAnimationFrame(frame);
+}
+function draw() {
+  canvas.style.opacity = S.fade;
+  if (!gl) return;
+  gl.uniform2f(U.uRes, canvas.width, canvas.height);
+  gl.uniform1f(U.uTime, time); gl.uniform1f(U.uP, S.p); gl.uniform1f(U.uWord, S.word);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function start() { if (!running && !reduce) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else start(); });
+
+// ---------- Intro: pale gradient -> dark palette + wordmark -> sheet slides up -> content staggers in ----------
+const barEls = gsap.utils.toArray('.bar [data-in]'), inEls = gsap.utils.toArray('.hero [data-in]'), lines = gsap.utils.toArray('.ln > span'), tiles = gsap.utils.toArray('[data-tile]');
+let intro;
+function playIntro() {
+  intro && intro.kill();
+  lenis && (lenis.scrollTo(0, { immediate: true }), lenis.stop());
+  window.scrollTo(0, 0);
+  Object.assign(S, { p: 0, word: 0, fade: 0, hole: 1 });
+  gsap.set([...barEls, ...inEls], { autoAlpha: 0, y: 10 });
+  gsap.set(lines, { yPercent: 110, autoAlpha: 1 });
+  gsap.set(tiles, { autoAlpha: 0, y: 40 });
+  clip();
+  intro = gsap.timeline({ onUpdate: clip, onComplete: () => lenis && lenis.start() })
+    .to(S, { fade: 1, duration: 0.6, ease: 'power1.out' }, 0)
+    .to(S, { p: 1, duration: 1.1, ease: 'power2.inOut' }, 0.3)
+    .to(S, { word: 1, duration: 0.8, ease: 'power1.out' }, 0.75)
+    .to(S, { hole: 0, duration: 0.85, ease: 'power3.inOut' }, 1.55)
+    .to(barEls, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.03 }, 1.6)
+    .to(inEls, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 2.3)
+    .to(lines, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }, 2.25)
+    .to(tiles, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 2.35);
+  return intro;
+}
+function playOutro() {
+  return gsap.timeline()
+    .to([...barEls, ...inEls, ...lines, ...tiles], { autoAlpha: 0, duration: 0.35, ease: 'power1.in' }, 0)
+    .to(S, { fade: 0, duration: 0.45, ease: 'power1.inOut' }, 0.1);
+}
+
+function showFinal() {
+  Object.assign(S, { p: 1, word: 1, fade: 1, hole: 0 });
+  clip(); draw();
+}
+
+addEventListener('resize', () => { resize(); if (reduce) draw(); });
+resize();
+root.classList.add('is-ready');
+window.frameReady = true;
+if (Autoplay.enabled) root.classList.add('is-autoplay');
+
+document.fonts.load('700 100px "Inter Tight"').then(() => { if (gl) { drawWordmark(); if (reduce) draw(); } });
+
+if (reduce) showFinal();
+else { start(); if (!Autoplay.enabled) playIntro(); }
+
+document.querySelector('[data-replay]').addEventListener('click', async () => {
+  if (reduce) return;
+  await playOutro();
+  playIntro();
+});
+
+// ---------- Autoplay showcase ----------
+if (Autoplay.enabled && !reduce) {
+  const A = Autoplay;
+  let first = true;
+  A.loop(async () => {
+    if (!first) await playOutro();
+    first = false;
+    await playIntro();
+    await A.hoverEl('[data-tile]:nth-child(2)', 800);
+    await A.wait(700);
+    await A.hoverEl('[data-tile]:nth-child(1)', 700, { dx: 60, dy: -40 });
+    await A.wait(400);
+    await A.scrollTo(560, 1700);
+    await A.wait(300);
+    await A.hoverEl('[data-tile]:nth-child(6)', 700);
+    await A.wait(500);
+    await A.moveTo(0.8, 0.9, 500);
+    await A.scrollTo(0, 1300);
+    await A.wait(300);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Pinned horizontal scroll · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- page dressing ---------- */
+  body { overflow-x: hidden; }
+  .hud { position: absolute; inset: 0 0 auto 0; z-index: 5; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 4vw; pointer-events: none; }
+  .hud b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .hud button { pointer-events: auto; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; background: var(--paper); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+  .hud button[aria-pressed="true"], .hud button:is(:hover, .is-hover) { background: var(--ink); color: var(--paper); }
+  .after { padding: 18vh 4vw 22vh; display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+  .after h2 { margin: 0; font-size: clamp(40px, 6vw, 96px); }
+  .after p { margin: 0; max-width: 460px; font-size: 18px; line-height: 1.45; }
+
+  /* panels: stacked by default (no JS, small screens, reduced motion) */
+  .panel { position: relative; flex: none; min-height: 70vh; padding: 96px 4vw 72px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+  .p-intro h1 { margin: 12px 0 18px; font-size: clamp(56px, 9vw, 150px); }
+  .p-intro p { margin: 0; max-width: 380px; font-size: 18px; line-height: 1.4; }
+  .frame { position: relative; flex: 1; min-height: 50vh; overflow: hidden; border-radius: 6px; }
+  .frame img { position: absolute; top: 0; left: -8%; width: 116%; max-width: none; height: 100%; object-fit: cover; }
+  .cap { display: flex; justify-content: space-between; margin-top: 12px; }
+  .p-quote { background: var(--accent); justify-content: space-between; }
+  .p-quote blockquote { margin: 0; font-family: var(--font-serif); font-size: clamp(36px, 4.4vw, 72px); line-height: 1; letter-spacing: -0.01em; }
+  .p-pair { gap: 1.5vw; }
+  .p-pair figure { margin: 0; flex: 1; display: flex; flex-direction: column; }
+  .p-cards { background: var(--night); color: var(--paper); }
+  .p-cards h3 { margin: 0 0 4vh; font-size: clamp(32px, 4vw, 64px); font-weight: 600; letter-spacing: -0.04em; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; }
+  .card { aspect-ratio: 3 / 4; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); }
+  .card b { font-size: clamp(28px, 3.4vw, 56px); font-weight: 600; letter-spacing: -0.04em; line-height: 0.9; }
+  .p-end h2 { margin: 10px 0 0; font-size: clamp(48px, 6.4vw, 110px); }
+  .p-end h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+  @media (max-width: 767px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .hud button { display: none; }
+    .after { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- the effect ---------- */
+  .hscroll { position: relative; overflow: hidden; background: var(--paper); }
+  .hscroll-track { display: flex; flex-direction: column; }
+  .hscroll-progress { display: none; position: absolute; left: 4vw; right: 4vw; bottom: 34px; height: 2px; background: var(--line); z-index: 5; }
+  .hscroll-progress i { position: absolute; inset: 0; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+
+  /* JS adds .is-horizontal (wide screens, motion allowed): one row of panels in a pinned screen */
+  .hscroll.is-horizontal .hscroll-track { flex-direction: row; width: max-content; will-change: transform; }
+  .hscroll.is-horizontal .panel { height: 100vh; min-height: 0; padding: 96px 3vw 80px; }
+  .hscroll.is-horizontal .frame { min-height: 0; }
+  .hscroll.is-horizontal .hscroll-progress { display: block; }
+  .hscroll.is-horizontal .p-intro { width: 62vw; padding-left: 4vw; }
+  .hscroll.is-horizontal .p-photo { width: 92vw; padding-inline: 1.5vw; }
+  .hscroll.is-horizontal .p-photo.narrow { width: 70vw; }
+  .hscroll.is-horizontal .p-quote { width: 48vw; }
+  .hscroll.is-horizontal .p-pair { width: 64vw; flex-direction: row; align-items: stretch; }
+  .hscroll.is-horizontal .p-cards { width: 86vw; }
+  .hscroll.is-horizontal .p-end { width: 50vw; padding-right: 4vw; }
+  .hscroll.is-bent { perspective: 1400px; }
+  .hscroll.is-bent .hscroll-track { transform-style: preserve-3d; }
+  .hscroll:not(.is-horizontal) .hud button { display: none; }
+</style>
+</head>
+<body>
+  <section class="hscroll" data-hscroll>
+    <div class="hud"><b>North Office</b><button type="button" id="bend" aria-pressed="false">Bend edges</button></div>
+    <div class="hscroll-track">
+      <div class="panel p-intro">
+        <span class="mono muted">Case 07 · Identity, packaging, web</span>
+        <h1 class="display">Halden<br>Coffee</h1>
+        <p>A new identity for a small roastery on the harbour, built from tide tables, shipping marks and the colour of the water at six in the morning.</p>
+      </div>
+      <div class="panel p-photo">
+        <div class="frame"><img src="media/l04.jpg" alt=""></div>
+        <div class="cap mono"><span>Harbour store, Pier 3</span><span class="muted">01</span></div>
+      </div>
+      <div class="panel p-quote">
+        <span class="mono">Brief</span>
+        <blockquote>“Make it feel like the harbour before anyone else is awake.”</blockquote>
+      </div>
+      <div class="panel p-pair">
+        <figure><div class="frame"><img src="media/p09.jpg" alt=""></div><figcaption class="cap mono"><span>Tide label</span><span class="muted">02</span></figcaption></figure>
+        <figure><div class="frame"><img src="media/p13.jpg" alt=""></div><figcaption class="cap mono"><span>Low tide decaf</span><span class="muted">03</span></figcaption></figure>
+      </div>
+      <div class="panel p-cards">
+        <h3>Brand elements</h3>
+        <div class="cards">
+          <div class="card" style="background:#f1eee8"><span class="mono">Paper</span><b>Aa</b></div>
+          <div class="card" style="background:#ff5b1f"><span class="mono">Buoy</span><b>06:00</b></div>
+          <div class="card" style="background:#3d5afe;color:#f1eee8"><span class="mono">Tide</span><b>Hw 4.2</b></div>
+          <div class="card" style="background:#e6e1d8"><span class="mono">Mark</span><b>H/C</b></div>
+        </div>
+      </div>
+      <div class="panel p-photo narrow">
+        <div class="frame"><img src="media/l08.jpg" alt=""></div>
+        <div class="cap mono"><span>Launch window, Harbour Road</span><span class="muted">04</span></div>
+      </div>
+      <div class="panel p-end">
+        <span class="mono muted">Next case</span>
+        <h2 class="display">Atelier <em>Vale</em> &rarr;</h2>
+      </div>
+    </div>
+    <div class="hscroll-progress" aria-hidden="true"><i></i></div>
+  </section>
+
+  <section class="after">
+    <h2 class="display">Seven weeks,<br>one harbour.</h2>
+    <p>From the first tide-table sketch to the shop window, the identity was built in the roastery itself. Every colour was matched against the water outside.</p>
+  </section>
+
+  <div class="demo-tag"><b>14</b> Pinned horizontal scroll · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+
+  let strip = null;                                    // the main horizontal tween (for autoplay)
+
+  function initPinnedHorizontal(section) {
+    const track = section.querySelector('.hscroll-track');
+    const bar = section.querySelector('.hscroll-progress i');
+    const distance = () => track.scrollWidth - innerWidth;
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      section.classList.add('is-horizontal');          // switch the stacked panels to one row
+      // 1. vertical scroll drives the track sideways
+      const tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section, start: 'top top', end: () => '+=' + distance(),
+          pin: true, scrub: true, invalidateOnRefresh: true,
+          onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }),
+        },
+      });
+      strip = tween;
+
+      // 2. pictures drift inside their frames (parallax on the same timeline)
+      section.querySelectorAll('.frame img').forEach((img) => {
+        gsap.fromTo(img, { xPercent: 6 }, { xPercent: -6, ease: 'none',
+          scrollTrigger: { trigger: img.closest('.panel'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+      });
+      // 3. cards deal in as their panel arrives
+      gsap.from(section.querySelectorAll('.card'), { yPercent: 40, opacity: 0, rotation: 4, duration: 0.8, ease: 'expo.out', stagger: 0.08,
+        scrollTrigger: { trigger: section.querySelector('.cards'), containerAnimation: tween, start: 'left 85%', toggleActions: 'play none none reverse' } });
+      return () => { section.classList.remove('is-horizontal'); strip = null; setBend(false); };
+    });
+  }
+
+  // ---------- variant: panels bend at the screen edges (ten-years-away) ----------
+  const bendBtn = document.getElementById('bend');
+  let bent = false;
+  function setBend(on) {
+    bent = on;
+    const section = document.querySelector('[data-hscroll]');
+    section.classList.toggle('is-bent', on);
+    bendBtn.setAttribute('aria-pressed', String(on));
+    if (!on) gsap.set(section.querySelectorAll('.panel'), { rotationY: 0, z: 0 });
+  }
+  bendBtn.addEventListener('click', () => setBend(!bent));
+  gsap.ticker.add(() => {
+    if (!bent || !strip) return;
+    const x = gsap.getProperty(strip.targets()[0], 'x');
+    const half = innerWidth / 2;
+    document.querySelectorAll('.hscroll .panel').forEach((p) => {
+      const centre = p.offsetLeft + p.offsetWidth / 2 + x - half;       // -half..half on screen
+      const edge = gsap.utils.clamp(0, 1, (Math.abs(centre) - half * 0.25) / (half * 1.1));
+      gsap.set(p, { rotationY: -Math.sign(centre) * edge * edge * 32, z: -edge * 120, transformOrigin: centre < 0 ? '100% 50%' : '0% 50%' });
+    });
+  });
+
+  document.fonts.ready.then(() => {
+    initPinnedHorizontal(document.querySelector('[data-hscroll]'));
+    if (reduceMotion) bendBtn.hidden = true;
+    ScrollTrigger.refresh();
+    if (Autoplay.enabled && strip) runShowcase();
+  });
+
+  // ---------- autoplay showcase (README GIF) ----------
+  function runShowcase() {
+    const glide = (y, ms) => new Promise((r) => lenis.scrollTo(y, { duration: ms / 1000, easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2, force: true, onComplete: r }));
+    Autoplay.loop(async () => {
+      await Autoplay.wait(200);
+      await glide(strip.scrollTrigger.end, 5200);
+      await Autoplay.hoverEl('#bend', 700);
+      await Autoplay.click();
+      await Autoplay.moveTo(0.82, 0.55, 500);
+      await glide(strip.scrollTrigger.start, 4000);
+      await Autoplay.wait(300);
+    }, { reset: async () => { setBend(false); lenis.scrollTo(0, { immediate: true, force: true }); await Autoplay.moveTo(0.82, 0.55, 1); await Autoplay.wait(60); } });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>awesome-motion-md · 40 award-site animations</title>
+<meta name="description" content="40 animation recipes rebuilt from recent Awwwards Site of the Day winners, as a Claude skill. Play every demo.">
+<link rel="stylesheet" href="skills/awesome-motion-md/demos/_shared/demo.css">
+<style>
+  body { background: var(--paper); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 24px 96px; }
+  header.top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  header.top a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .hero { padding: 12vh 0 7vh; border-bottom: 1px solid var(--line); }
+  .hero h1 { font-size: clamp(48px, 9vw, 148px); font-weight: 600; letter-spacing: -.055em; line-height: .88; margin: 0; }
+  .hero h1 em { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: -.02em; color: var(--accent); }
+  .hero .lede { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-top: 40px; }
+  .hero .lede p { font-size: clamp(18px, 2vw, 24px); line-height: 1.3; max-width: 40ch; margin: 0; }
+  .cta { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+  .cta a { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--ink); transition: background .25s, color .25s; }
+  .cta a.primary, .cta a:hover { background: var(--ink); color: var(--paper); }
+  .filters { position: sticky; top: 0; z-index: 5; background: color-mix(in oklab, var(--paper) 92%, transparent); backdrop-filter: blur(8px); display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .filters button { font: 500 13px/1 var(--font-sans); padding: 9px 13px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 40px 28px; padding-top: 36px; }
+  .card { display: flex; flex-direction: column; }
+  .card[hidden] { display: none; }
+  .thumb { display: block; overflow: hidden; border-radius: 10px; background: var(--paper-2); aspect-ratio: 16 / 9; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .thumb:hover img, .thumb:focus-visible img { transform: scale(1.045); }
+  .meta { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .meta .num { color: var(--ink); font-weight: 600; }
+  .int { margin-left: auto; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line); }
+  .int-signature { border-color: var(--accent); color: var(--accent); }
+  .card h2 { font-size: 26px; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 8px 0 8px; }
+  .card p { margin: 0 0 8px; color: #3a3833; font-size: 15px; }
+  .card .from { color: var(--muted); font-size: 13px; }
+  .links { display: flex; gap: 16px; margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 500; }
+  .links a { text-decoration: none; border-bottom: 1px solid currentColor; }
+  .links a:first-child { color: var(--accent); }
+  footer { margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 640px) { .hero .lede { grid-template-columns: 1fr; } .wrap { padding: 20px 16px 72px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span>awesome-motion-md</span><a href="https://github.com/dasaxos/awesome-motion-md">GitHub ↗</a></header>
+  <section class="hero">
+    <h1>40 ways to make<br>a site <em>move.</em></h1>
+    <div class="lede">
+      <p>Animation recipes rebuilt from 30 recent Awwwards Site of the Day winners, packed as a Claude skill. Every demo below is live: open it, or watch it play itself.</p>
+      <div class="cta"><a class="primary" href="https://github.com/dasaxos/awesome-motion-md#install">Install the skill</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/sites.md">The 30 sites</a></div>
+    </div>
+  </section>
+  <nav class="filters" aria-label="Filter effects"><button type="button" data-f="all" aria-pressed="true">All 40</button><button type="button" data-f="Loading and intro">Loading and intro</button><button type="button" data-f="Text">Text</button><button type="button" data-f="Scroll">Scroll</button><button type="button" data-f="Cards and galleries">Cards and galleries</button><button type="button" data-f="Cursor and hover">Cursor and hover</button><button type="button" data-f="Navigation">Navigation</button><button type="button" data-f="Page transitions">Page transitions</button><button type="button" data-f="WebGL, 3D and physics">WebGL, 3D and physics</button><button type="button" data-f="Micro">Micro</button></nav>
+  <main class="grid">
+<article class="card" data-cat="Loading and intro">
+  <a class="thumb" href="skills/awesome-motion-md/demos/01-counter-preloader.html" aria-label="Open demo 01 Counter preloader"><img src="assets/thumbs/01-counter-preloader.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">01</span><span class="cat">Loading and intro</span><span class="int int-medium">medium</span></div>
+  <h2>Counter preloader</h2>
+  <p>A big number climbs from 0 to 100 in uneven, odometer-style jumps while it rises up the edge of the screen, then the loader lifts away to show the hero.</p>
+  <p class="from">Rebuilt from Carter Ogunsola, premotio, Julien Calot</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/01-counter-preloader.html">Open demo</a><a href="skills/awesome-motion-md/demos/01-counter-preloader.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/01-counter-preloader.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Loading and intro">
+  <a class="thumb" href="skills/awesome-motion-md/demos/02-kinetic-word-intro.html" aria-label="Open demo 02 Kinetic word intro"><img src="assets/thumbs/02-kinetic-word-intro.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">02</span><span class="cat">Loading and intro</span><span class="int int-signature">signature</span></div>
+  <h2>Kinetic word intro</h2>
+  <p>Huge single words hard-cut one after another over black and full-bleed footage, like a film title sequence, then the last frame becomes the hero.</p>
+  <p class="from">Rebuilt from Kiss Branding, PSP Production, Wolverine Worldwide</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/02-kinetic-word-intro.html">Open demo</a><a href="skills/awesome-motion-md/demos/02-kinetic-word-intro.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/02-kinetic-word-intro.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Loading and intro">
+  <a class="thumb" href="skills/awesome-motion-md/demos/03-wordmark-build-dock.html" aria-label="Open demo 03 Wordmark build and dock"><img src="assets/thumbs/03-wordmark-build-dock.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">03</span><span class="cat">Loading and intro</span><span class="int int-medium">medium</span></div>
+  <h2>Wordmark build and dock</h2>
+  <p>The brand name builds letter by letter out of a mask at full width, then shrinks and flies into its slot in the nav while the nav bar draws in around it.</p>
+  <p class="from">Rebuilt from FORMAT, premotio, Casa Momo</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/03-wordmark-build-dock.html">Open demo</a><a href="skills/awesome-motion-md/demos/03-wordmark-build-dock.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/03-wordmark-build-dock.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Loading and intro">
+  <a class="thumb" href="skills/awesome-motion-md/demos/04-layered-curtain-lift.html" aria-label="Open demo 04 Layered curtain lift"><img src="assets/thumbs/04-layered-curtain-lift.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">04</span><span class="cat">Loading and intro</span><span class="int int-signature">signature</span></div>
+  <h2>Layered curtain lift</h2>
+  <p>A stack of coloured layers lifts off the screen one after another, their bottom edges bending into a curve as they speed up; the same stack drops back down as the page transition.</p>
+  <p class="from">Rebuilt from SweetTape, Hildén &amp; Kaira, FORMAT</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/04-layered-curtain-lift.html">Open demo</a><a href="skills/awesome-motion-md/demos/04-layered-curtain-lift.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/04-layered-curtain-lift.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Loading and intro">
+  <a class="thumb" href="skills/awesome-motion-md/demos/05-zoom-through-type.html" aria-label="Open demo 05 Zoom through the type"><img src="assets/thumbs/05-zoom-through-type.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">05</span><span class="cat">Loading and intro</span><span class="int int-signature">signature</span></div>
+  <h2>Zoom through the type</h2>
+  <p>A giant word fills the screen with an image glowing through the counter of its O, then the camera dives through that hole and lands in the hero.</p>
+  <p class="from">Rebuilt from PSP Production, Creative Reference Library, Griflan Labs</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/05-zoom-through-type.html">Open demo</a><a href="skills/awesome-motion-md/demos/05-zoom-through-type.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/05-zoom-through-type.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/06-line-mask-reveal.html" aria-label="Open demo 06 Line mask reveal"><img src="assets/thumbs/06-line-mask-reveal.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">06</span><span class="cat">Text</span><span class="int int-subtle">subtle</span></div>
+  <h2>Line mask reveal</h2>
+  <p>Each line of a headline slides up from behind its own invisible mask, one after another, as the block enters the screen.</p>
+  <p class="from">Rebuilt from PSP Production, Chande Bootcamp 2026, Where Opportunity Takes Root</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/06-line-mask-reveal.html">Open demo</a><a href="skills/awesome-motion-md/demos/06-line-mask-reveal.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/06-line-mask-reveal.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/07-blur-in-words.html" aria-label="Open demo 07 Blur-in words"><img src="assets/thumbs/07-blur-in-words.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">07</span><span class="cat">Text</span><span class="int int-subtle">subtle</span></div>
+  <h2>Blur-in words</h2>
+  <p>Words (or characters) come into focus from a soft blur while they fade in, left to right, like a lens pulling focus.</p>
+  <p class="from">Rebuilt from Pensatori Irrazionali, premotio, TRIONN</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/07-blur-in-words.html">Open demo</a><a href="skills/awesome-motion-md/demos/07-blur-in-words.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/07-blur-in-words.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/08-scramble-decode.html" aria-label="Open demo 08 Scramble decode"><img src="assets/thumbs/08-scramble-decode.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">08</span><span class="cat">Text</span><span class="int int-medium">medium</span></div>
+  <h2>Scramble decode</h2>
+  <p>Text resolves left to right out of flickering random glyphs: the hero decodes on load, and project titles type themselves in when you hover a row.</p>
+  <p class="from">Rebuilt from Signal-A Studio, TRIONN</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/08-scramble-decode.html">Open demo</a><a href="skills/awesome-motion-md/demos/08-scramble-decode.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/08-scramble-decode.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/09-scroll-lit-paragraph.html" aria-label="Open demo 09 Scroll-lit paragraph"><img src="assets/thumbs/09-scroll-lit-paragraph.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">09</span><span class="cat">Text</span><span class="int int-medium">medium</span></div>
+  <h2>Scroll-lit paragraph</h2>
+  <p>A big statement paragraph sits dim on the page, and its words turn to full ink one by one as you scroll through it.</p>
+  <p class="from">Rebuilt from Casa Momo</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/09-scroll-lit-paragraph.html">Open demo</a><a href="skills/awesome-motion-md/demos/09-scroll-lit-paragraph.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/09-scroll-lit-paragraph.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/10-proximity-variable-font.html" aria-label="Open demo 10 Proximity variable font"><img src="assets/thumbs/10-proximity-variable-font.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">10</span><span class="cat">Text</span><span class="int int-signature">signature</span></div>
+  <h2>Proximity variable font</h2>
+  <p>As the cursor moves over a headline, each letter changes weight by its distance from the pointer, so a soft lens of thin and bold letters travels with the mouse.</p>
+  <p class="from">Rebuilt from Extrafazant</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/10-proximity-variable-font.html">Open demo</a><a href="skills/awesome-motion-md/demos/10-proximity-variable-font.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/10-proximity-variable-font.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/11-velocity-marquee.html" aria-label="Open demo 11 Velocity marquee"><img src="assets/thumbs/11-velocity-marquee.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">11</span><span class="cat">Text</span><span class="int int-medium">medium</span></div>
+  <h2>Velocity marquee</h2>
+  <p>An endless band of big type drifts sideways, races when you scroll, and turns around when you scroll back up.</p>
+  <p class="from">Rebuilt from SweetTape, premotio, Signal-A Studio</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/11-velocity-marquee.html">Open demo</a><a href="skills/awesome-motion-md/demos/11-velocity-marquee.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/11-velocity-marquee.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/12-media-grow.html" aria-label="Open demo 12 Media grows to full-bleed"><img src="assets/thumbs/12-media-grow.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">12</span><span class="cat">Scroll</span><span class="int int-signature">signature</span></div>
+  <h2>Media grows to full-bleed</h2>
+  <p>A small image sitting inline in the headline grows, as you scroll, until it fills the whole screen, and then a line of copy rises over it.</p>
+  <p class="from">Rebuilt from LxL Creative, Serotoninn, Spyker Cars</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/12-media-grow.html">Open demo</a><a href="skills/awesome-motion-md/demos/12-media-grow.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/12-media-grow.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/13-hole-punch-portal.html" aria-label="Open demo 13 Hole-punch portal"><img src="assets/thumbs/13-hole-punch-portal.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">13</span><span class="cat">Scroll</span><span class="int int-signature">signature</span></div>
+  <h2>Hole-punch portal</h2>
+  <p>At the end of a chapter, the full-bleed photo steps back from the edges while a page-coloured hole opens in its centre and grows until it swallows the picture, and the next chapter rises out of it.</p>
+  <p class="from">Rebuilt from Where Opportunity Takes Root</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/13-hole-punch-portal.html">Open demo</a><a href="skills/awesome-motion-md/demos/13-hole-punch-portal.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/13-hole-punch-portal.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/14-pinned-horizontal.html" aria-label="Open demo 14 Pinned horizontal scroll"><img src="assets/thumbs/14-pinned-horizontal.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">14</span><span class="cat">Scroll</span><span class="int int-medium">medium</span></div>
+  <h2>Pinned horizontal scroll</h2>
+  <p>The section locks in place and scrolling down slides a strip of panels sideways, like flipping through a brand book.</p>
+  <p class="from">Rebuilt from Kiss Branding, Ten Years Away</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/14-pinned-horizontal.html">Open demo</a><a href="skills/awesome-motion-md/demos/14-pinned-horizontal.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/14-pinned-horizontal.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/15-stacking-cards.html" aria-label="Open demo 15 Stacking cards"><img src="assets/thumbs/15-stacking-cards.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">15</span><span class="cat">Scroll</span><span class="int int-medium">medium</span></div>
+  <h2>Stacking cards</h2>
+  <p>Big cards slide up and pile onto each other as you scroll, and each card that gets covered shrinks back and darkens, so you can see the stack building.</p>
+  <p class="from">Rebuilt from Julien Calot, Hildén &amp; Kaira, LxL Creative</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/15-stacking-cards.html">Open demo</a><a href="skills/awesome-motion-md/demos/15-stacking-cards.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/15-stacking-cards.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/16-sticky-scenes-rail.html" aria-label="Open demo 16 Sticky scenes with a progress rail"><img src="assets/thumbs/16-sticky-scenes-rail.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">16</span><span class="cat">Scroll</span><span class="int int-medium">medium</span></div>
+  <h2>Sticky scenes with a progress rail</h2>
+  <p>One screen stays put while you scroll, its scenes swap in place one after another, and a slim rail at the edge shows which scene you&#x27;re on and how far through you are.</p>
+  <p class="from">Rebuilt from premotio, Ciao Energy, Extrafazant</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/16-sticky-scenes-rail.html">Open demo</a><a href="skills/awesome-motion-md/demos/16-sticky-scenes-rail.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/16-sticky-scenes-rail.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/17-theme-shift.html" aria-label="Open demo 17 Theme shift"><img src="assets/thumbs/17-theme-shift.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">17</span><span class="cat">Scroll</span><span class="int int-subtle">subtle</span></div>
+  <h2>Theme shift</h2>
+  <p>As you scroll from chapter to chapter, the whole page&#x27;s background, text and accent colours blend into the next section&#x27;s palette, so the colour itself marks the new chapter.</p>
+  <p class="from">Rebuilt from Where Opportunity Takes Root, Kiss Branding, Extrafazant</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/17-theme-shift.html">Open demo</a><a href="skills/awesome-motion-md/demos/17-theme-shift.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/17-theme-shift.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Scroll">
+  <a class="thumb" href="skills/awesome-motion-md/demos/18-footer-reveal.html" aria-label="Open demo 18 Footer reveal"><img src="assets/thumbs/18-footer-reveal.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">18</span><span class="cat">Scroll</span><span class="int int-medium">medium</span></div>
+  <h2>Footer reveal</h2>
+  <p>At the end of the page the content lifts away like a sheet of paper, uncovering a dark footer underneath whose giant wordmark rises into place and leaves a stepped trail of ghost copies above it.</p>
+  <p class="from">Rebuilt from PX PUSH, Serotoninn, Hildén &amp; Kaira</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/18-footer-reveal.html">Open demo</a><a href="skills/awesome-motion-md/demos/18-footer-reveal.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/18-footer-reveal.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/19-card-to-page.html" aria-label="Open demo 19 Card opens into the page"><img src="assets/thumbs/19-card-to-page.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">19</span><span class="cat">Cards and galleries</span><span class="int int-signature">signature</span></div>
+  <h2>Card opens into the page</h2>
+  <p>A clicked card&#x27;s image flies into place as the hero of a full detail page that grows out of the card, then the title and text stagger in.</p>
+  <p class="from">Rebuilt from Jesper Landberg, Griflan Labs</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/19-card-to-page.html">Open demo</a><a href="skills/awesome-motion-md/demos/19-card-to-page.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/19-card-to-page.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/20-grid-list-switch.html" aria-label="Open demo 20 Grid to list switch"><img src="assets/thumbs/20-grid-list-switch.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">20</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Grid to list switch</h2>
+  <p>One click and the same projects slide from a thumbnail grid into an index list (and back): every image, title and year flies to its new slot instead of being swapped out.</p>
+  <p class="from">Rebuilt from Carter Ogunsola, Partizan, Julien Calot</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/20-grid-list-switch.html">Open demo</a><a href="skills/awesome-motion-md/demos/20-grid-list-switch.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/20-grid-list-switch.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/21-ring-carousel.html" aria-label="Open demo 21 3D ring carousel"><img src="assets/thumbs/21-ring-carousel.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">21</span><span class="cat">Cards and galleries</span><span class="int int-signature">signature</span></div>
+  <h2>3D ring carousel</h2>
+  <p>You stand inside a ring of curved cards; drag, wheel or arrow keys spin it with inertia, and the faster it spins the more the cards bend and ripple.</p>
+  <p class="from">Rebuilt from Jesper Landberg, Creative Reference Library, Pacôme Pertant</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/21-ring-carousel.html">Open demo</a><a href="skills/awesome-motion-md/demos/21-ring-carousel.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/21-ring-carousel.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/22-drag-strip.html" aria-label="Open demo 22 Drag strip with inertia"><img src="assets/thumbs/22-drag-strip.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">22</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Drag strip with inertia</h2>
+  <p>An endless strip of cards you grab and throw: on press the cards spread out, they shrink a little with speed, glide to a stop and snap so the nearest card grows back to the centre.</p>
+  <p class="from">Rebuilt from Made With GSAP, PSP Production</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/22-drag-strip.html">Open demo</a><a href="skills/awesome-motion-md/demos/22-drag-strip.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/22-drag-strip.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/23-card-fan.html" aria-label="Open demo 23 Card fan"><img src="assets/thumbs/23-card-fan.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">23</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Card fan</h2>
+  <p>A deck of cards sits in a pinned section; each scroll step deals one more card along a giant circle with a springy snap, and the whole hand re-centres itself.</p>
+  <p class="from">Rebuilt from Made With GSAP, Hildén &amp; Kaira</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/23-card-fan.html">Open demo</a><a href="skills/awesome-motion-md/demos/23-card-fan.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/23-card-fan.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/24-neighbour-push.html" aria-label="Open demo 24 Neighbour-push hover"><img src="assets/thumbs/24-neighbour-push.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">24</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Neighbour-push hover</h2>
+  <p>The hovered card grows and straightens while its neighbours shrink, tilt away and slide aside just far enough to make room.</p>
+  <p class="from">Rebuilt from Extrafazant</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/24-neighbour-push.html">Open demo</a><a href="skills/awesome-motion-md/demos/24-neighbour-push.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/24-neighbour-push.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/25-momentum-tilt.html" aria-label="Open demo 25 Momentum tilt cards"><img src="assets/thumbs/25-momentum-tilt.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">25</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Momentum tilt cards</h2>
+  <p>Cards lean toward the cursor, and when the cursor brushes past fast they get knocked aside, swing and spring back like paper.</p>
+  <p class="from">Rebuilt from Hildén &amp; Kaira, Made With GSAP</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/25-momentum-tilt.html">Open demo</a><a href="skills/awesome-motion-md/demos/25-momentum-tilt.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/25-momentum-tilt.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/26-squash-swap-slider.html" aria-label="Open demo 26 Squash-swap slider"><img src="assets/thumbs/26-squash-swap-slider.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">26</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Squash-swap slider</h2>
+  <p>The current image squashes to a thin line against one edge, and the next image springs out of that same edge, like a shutter snapping shut and open.</p>
+  <p class="from">Rebuilt from Serotoninn</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/26-squash-swap-slider.html">Open demo</a><a href="skills/awesome-motion-md/demos/26-squash-swap-slider.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/26-squash-swap-slider.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cards and galleries">
+  <a class="thumb" href="skills/awesome-motion-md/demos/27-autoplay-wipe-slider.html" aria-label="Open demo 27 Autoplay wipe slider"><img src="assets/thumbs/27-autoplay-wipe-slider.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">27</span><span class="cat">Cards and galleries</span><span class="int int-medium">medium</span></div>
+  <h2>Autoplay wipe slider</h2>
+  <p>A thin progress bar fills under the active title; when it&#x27;s full, the current image is wiped off sideways to uncover the next one already waiting underneath.</p>
+  <p class="from">Rebuilt from LxL Creative</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/27-autoplay-wipe-slider.html">Open demo</a><a href="skills/awesome-motion-md/demos/27-autoplay-wipe-slider.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/27-autoplay-wipe-slider.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cursor and hover">
+  <a class="thumb" href="skills/awesome-motion-md/demos/28-cursor-label.html" aria-label="Open demo 28 Cursor with a label"><img src="assets/thumbs/28-cursor-label.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">28</span><span class="cat">Cursor and hover</span><span class="int int-subtle">subtle</span></div>
+  <h2>Cursor with a label</h2>
+  <p>The cursor is a small dot that trails the pointer; over a project it swells into a disc that says &quot;View case&quot;, over a film it turns orange and says &quot;Play&quot;.</p>
+  <p class="from">Rebuilt from Casa Momo, Serotoninn, Pacôme Pertant</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/28-cursor-label.html">Open demo</a><a href="skills/awesome-motion-md/demos/28-cursor-label.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/28-cursor-label.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cursor and hover">
+  <a class="thumb" href="skills/awesome-motion-md/demos/29-list-hover-preview.html" aria-label="Open demo 29 List hover preview"><img src="assets/thumbs/29-list-hover-preview.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">29</span><span class="cat">Cursor and hover</span><span class="int int-signature">signature</span></div>
+  <h2>List hover preview</h2>
+  <p>Hovering a row of a big type index brings up a floating image under the cursor that trails it, leans into the movement and wipes to the next project as you slide down the list.</p>
+  <p class="from">Rebuilt from Signal-A Studio, Kiss Branding, Partizan</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/29-list-hover-preview.html">Open demo</a><a href="skills/awesome-motion-md/demos/29-list-hover-preview.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/29-list-hover-preview.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cursor and hover">
+  <a class="thumb" href="skills/awesome-motion-md/demos/30-image-trail.html" aria-label="Open demo 30 Image trail"><img src="assets/thumbs/30-image-trail.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">30</span><span class="cat">Cursor and hover</span><span class="int int-signature">signature</span></div>
+  <h2>Image trail</h2>
+  <p>Moving the mouse drops a trail of images behind it: each one pops in with a little bounce, keeps sliding the way you were going, then shrinks away.</p>
+  <p class="from">Rebuilt from Extrafazant, Ten Years Away</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/30-image-trail.html">Open demo</a><a href="skills/awesome-motion-md/demos/30-image-trail.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/30-image-trail.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cursor and hover">
+  <a class="thumb" href="skills/awesome-motion-md/demos/31-pixel-gooey-trail.html" aria-label="Open demo 31 Pixel gooey trail"><img src="assets/thumbs/31-pixel-gooey-trail.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">31</span><span class="cat">Cursor and hover</span><span class="int int-signature">signature</span></div>
+  <h2>Pixel gooey trail</h2>
+  <p>The screen is an invisible grid; cells light up white along the mouse path and shrink away, while a goo filter melts neighbouring squares into one blob that inverts whatever it passes over.</p>
+  <p class="from">Rebuilt from PX PUSH</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/31-pixel-gooey-trail.html">Open demo</a><a href="skills/awesome-motion-md/demos/31-pixel-gooey-trail.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/31-pixel-gooey-trail.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Cursor and hover">
+  <a class="thumb" href="skills/awesome-motion-md/demos/32-gooey-blob-reveal.html" aria-label="Open demo 32 Gooey blob reveal"><img src="assets/thumbs/32-gooey-blob-reveal.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">32</span><span class="cat">Cursor and hover</span><span class="int int-medium">medium</span></div>
+  <h2>Gooey blob reveal</h2>
+  <p>A soft, liquid-edged blob follows the cursor over an image and cuts through it, showing a second layer underneath (here, the construction drawing on graph paper).</p>
+  <p class="from">Rebuilt from Grids, DES Season 03</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/32-gooey-blob-reveal.html">Open demo</a><a href="skills/awesome-motion-md/demos/32-gooey-blob-reveal.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/32-gooey-blob-reveal.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Navigation">
+  <a class="thumb" href="skills/awesome-motion-md/demos/33-infinite-focus-menu.html" aria-label="Open demo 33 Infinite focus menu"><img src="assets/thumbs/33-infinite-focus-menu.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">33</span><span class="cat">Navigation</span><span class="int int-medium">medium</span></div>
+  <h2>Infinite focus menu</h2>
+  <p>A big list that loops forever under the wheel or a drag; whichever row sits on the focus line turns full ink, slides right to make room for an arrow, and swaps the preview beside it.</p>
+  <p class="from">Rebuilt from Kiss Branding, Hildén &amp; Kaira, premotio</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/33-infinite-focus-menu.html">Open demo</a><a href="skills/awesome-motion-md/demos/33-infinite-focus-menu.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/33-infinite-focus-menu.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Navigation">
+  <a class="thumb" href="skills/awesome-motion-md/demos/34-smart-nav-pill.html" aria-label="Open demo 34 Smart nav pill"><img src="assets/thumbs/34-smart-nav-pill.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">34</span><span class="cat">Navigation</span><span class="int int-subtle">subtle</span></div>
+  <h2>Smart nav pill</h2>
+  <p>The header slides away as you scroll down, drops back in as a compact dark pill the moment you scroll up, and its menu opens into a blurred panel whose cards grow down from the pill one after another.</p>
+  <p class="from">Rebuilt from Wolverine Worldwide, Pensatori Irrazionali</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/34-smart-nav-pill.html">Open demo</a><a href="skills/awesome-motion-md/demos/34-smart-nav-pill.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/34-smart-nav-pill.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Page transitions">
+  <a class="thumb" href="skills/awesome-motion-md/demos/35-brush-stroke-wipe.html" aria-label="Open demo 35 Brush-stroke wipe"><img src="assets/thumbs/35-brush-stroke-wipe.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">35</span><span class="cat">Page transitions</span><span class="int int-signature">signature</span></div>
+  <h2>Brush-stroke wipe</h2>
+  <p>One fat marker stroke scribbles across the screen until it is solid colour, the page swaps underneath, and the stroke undraws to reveal the new page.</p>
+  <p class="from">Rebuilt from Extrafazant, LxL Creative, Julien Calot</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/35-brush-stroke-wipe.html">Open demo</a><a href="skills/awesome-motion-md/demos/35-brush-stroke-wipe.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/35-brush-stroke-wipe.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Page transitions">
+  <a class="thumb" href="skills/awesome-motion-md/demos/36-shared-element-morph.html" aria-label="Open demo 36 Shared-element morph"><img src="assets/thumbs/36-shared-element-morph.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">36</span><span class="cat">Page transitions</span><span class="int int-medium">medium</span></div>
+  <h2>Shared-element morph</h2>
+  <p>The thumbnail you click grows into the next page&#x27;s hero image and its caption grows into the headline, while the brand line rearranges itself and the rest of the page cross-fades around them.</p>
+  <p class="from">Rebuilt from Wolverine Worldwide, Jesper Landberg</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/36-shared-element-morph.html">Open demo</a><a href="skills/awesome-motion-md/demos/36-shared-element-morph.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/36-shared-element-morph.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Loading and intro">
+  <a class="thumb" href="skills/awesome-motion-md/demos/37-shader-gradient-frame.html" aria-label="Open demo 37 Shader gradient frame"><img src="assets/thumbs/37-shader-gradient-frame.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">37</span><span class="cat">Loading and intro</span><span class="int int-signature">signature</span></div>
+  <h2>Shader gradient frame</h2>
+  <p>A slow, flowing shader gradient plays as the loader, darkens with a debossed wordmark, then the page slides up over it and leaves the gradient alive as a thin rounded frame around the screen.</p>
+  <p class="from">Rebuilt from Partizan, Chande Bootcamp</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/37-shader-gradient-frame.html">Open demo</a><a href="skills/awesome-motion-md/demos/37-shader-gradient-frame.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/37-shader-gradient-frame.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="WebGL, 3D and physics">
+  <a class="thumb" href="skills/awesome-motion-md/demos/38-scroll-3d-product.html" aria-label="Open demo 38 Scroll-driven 3D product"><img src="assets/thumbs/38-scroll-3d-product.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">38</span><span class="cat">WebGL, 3D and physics</span><span class="int int-signature">signature</span></div>
+  <h2>Scroll-driven 3D product</h2>
+  <p>A 3D product turns from a front view to a three-quarter angle as you scroll, slides apart into its layers along one axis, and thin leader lines draw out to labels for each part.</p>
+  <p class="from">Rebuilt from Prägen Hätlen, Ciao Energy, PX PUSH</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/38-scroll-3d-product.html">Open demo</a><a href="skills/awesome-motion-md/demos/38-scroll-3d-product.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/38-scroll-3d-product.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="WebGL, 3D and physics">
+  <a class="thumb" href="skills/awesome-motion-md/demos/39-physics-letters.html" aria-label="Open demo 39 Physics letters"><img src="assets/thumbs/39-physics-letters.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">39</span><span class="cat">WebGL, 3D and physics</span><span class="int int-signature">signature</span></div>
+  <h2>Physics letters</h2>
+  <p>The letters of a word rain into a pit, bounce and pile up with real collisions, and you can grab a letter and throw it.</p>
+  <p class="from">Rebuilt from Made With GSAP, Creative Reference Library, Grids</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/39-physics-letters.html">Open demo</a><a href="skills/awesome-motion-md/demos/39-physics-letters.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/39-physics-letters.md">Recipe</a></div>
+</article>
+<article class="card" data-cat="Text">
+  <a class="thumb" href="skills/awesome-motion-md/demos/40-scribble-draw.html" aria-label="Open demo 40 Scribble draw"><img src="assets/thumbs/40-scribble-draw.jpg" alt="" loading="lazy" width="640" height="360"></a>
+  <div class="meta"><span class="num">40</span><span class="cat">Text</span><span class="int int-subtle">subtle to medium</span></div>
+  <h2>Scribble draw</h2>
+  <p>Hand-drawn circles, underlines, highlights and a signature write themselves onto the page as it scrolls into view, as if someone marked up the layout with a pen.</p>
+  <p class="from">Rebuilt from LxL Creative, Julien Calot, Where Opportunity Takes Root</p>
+  <div class="links"><a href="skills/awesome-motion-md/demos/40-scribble-draw.html">Open demo</a><a href="skills/awesome-motion-md/demos/40-scribble-draw.html?autoplay=1">Watch it play</a><a href="https://github.com/dasaxos/awesome-motion-md/blob/main/skills/awesome-motion-md/references/effects/40-scribble-draw.md">Recipe</a></div>
+</article>
+  </main>
+  <footer><span>Put together by <a href="https://github.com/dasaxos">dasaxos</a>. Independent project, not affiliated with Awwwards or the sites that inspired it.</span><span>Built with GSAP, Lenis, three.js and matter.js</span></footer>
+</div>
+<script>
+  const buttons = document.querySelectorAll('.filters button');
+  const cards = document.querySelectorAll('.card');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.f;
+    cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.cat !== f; });
+  }));
+</script>
+</body>
+</html>

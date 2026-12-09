@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Footer reveal · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .hero { padding: 40px 40px 80px; }
+  .hero h1 { margin: 0 0 40px; font-size: clamp(52px, 8.4vw, 128px); max-width: 11ch; }
+  .hero h1 i, .last h2 i { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
+  .hero img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 40px 40px 100px; }
+  .grid figure { margin: 0; } .grid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+  .grid figcaption { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 600; letter-spacing: -0.02em; }
+  .last { padding: 80px 40px 120px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; border-top: 1px solid var(--line); }
+  .last h2 { margin: 0; font-size: clamp(40px, 5.4vw, 80px); }
+  .last p { margin: 0 0 20px; font-size: 19px; max-width: 32ch; }
+
+  /* ---------- effect: footer reveal ---------- */
+  .page {
+    position: relative; z-index: 1; background: var(--paper);
+    border-radius: 0 0 32px 32px; box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6);
+  }
+  .reveal-footer {
+    position: sticky; bottom: 0; z-index: 0;              /* sits under the page, stuck to the viewport bottom */
+    height: 100vh; height: 100svh; overflow: hidden; background: var(--night); color: var(--paper);
+  }
+  .reveal-footer__inner { height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 64px 40px 46px; }
+  .reveal-footer__veil { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  .wordmark { position: relative; display: grid; font-weight: 650; letter-spacing: -0.05em; line-height: 0.8; font-size: 11.6vw; text-transform: uppercase; white-space: nowrap; }
+  .wordmark > span { grid-area: 1 / 1; }
+  .wordmark .echo {                                        /* final state lives in CSS, so no-JS and reduced motion get it */
+    --k: 1; color: rgb(241 238 232 / calc(0.5 - var(--k) * 0.12));
+    transform: translateY(calc(var(--k) * -25%)); clip-path: inset(0% 0% 74% 0%);
+  }
+  .wordmark .echo:nth-child(2) { --k: 2; } .wordmark .echo:nth-child(3) { --k: 3; }
+  .wordmark .solid { position: relative; }
+
+  /* footer content */
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  .cols h3 { margin: 0 0 14px; font: 600 12px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: rgb(241 238 232 / 0.5); }
+  .cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .cols a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.4s var(--ease-out); }
+  .cols a:is(:hover, .is-hover, :focus-visible) { background-size: 100% 1px; }
+  .signup p { margin: 0 0 18px; font-size: 26px; letter-spacing: -0.03em; line-height: 1.1; max-width: 14ch; }
+  .signup form { display: flex; border-bottom: 1px solid rgb(241 238 232 / 0.35); max-width: 340px; }
+  .signup input { flex: 1; min-width: 0; background: none; border: 0; padding: 10px 0; color: inherit; font: inherit; outline: none; }
+  .signup button { background: none; border: 0; color: var(--accent); font: 600 12px var(--font-mono); text-transform: uppercase; cursor: pointer; }
+  .legal { display: flex; justify-content: space-between; gap: 20px; margin-top: 18px; color: rgb(241 238 232 / 0.5); }
+
+  @media (max-width: 760px) {
+    .top { padding: 20px; } .top nav a:not(:last-child) { display: none; }
+    .hero, .grid, .last { padding-left: 20px; padding-right: 20px; }
+    .grid { grid-template-columns: 1fr 1fr; } .grid figure:last-child { display: none; }
+    .last { grid-template-columns: 1fr; }
+    .reveal-footer__inner { padding: 40px 20px 44px; }
+    .cols { grid-template-columns: 1fr 1fr; } .signup { grid-column: 1 / -1; }
+    .cols ul { font-size: 16px; }
+    .wordmark { font-size: 13vw; white-space: normal; }
+    .legal { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div class="brand">Mono <i>Runner</i></div>
+      <nav class="mono"><a href="#">Shoes</a><a href="#">Journal</a><a href="#">Bag (0)</a></nav>
+    </header>
+    <section class="hero">
+      <h1 class="display">Built for the <i>long way</i> home.</h1>
+      <img src="media/l04.jpg" alt="">
+    </section>
+    <section class="grid">
+      <figure><img src="media/p02.jpg" alt=""><figcaption><span>Mono 01 Chalk</span><span class="mono muted">€160</span></figcaption></figure>
+      <figure><img src="media/p08.jpg" alt=""><figcaption><span>Mono 01 Ember</span><span class="mono muted">€160</span></figcaption></figure>
+      <figure><img src="media/p15.jpg" alt=""><figcaption><span>Mono Trail</span><span class="mono muted">€185</span></figcaption></figure>
+    </section>
+    <section class="last">
+      <h2 class="display">One shoe, <i>ten thousand</i> kilometres.</h2>
+      <p>Every pair is resoled for free, for as long as you keep running in it.</p>
+    </section>
+  </div>
+
+  <footer class="reveal-footer">
+    <div class="reveal-footer__inner">
+      <div class="cols">
+        <div class="signup"><p>New colours, twice a year.</p><form onsubmit="return false"><input type="email" placeholder="Email address" aria-label="Email address"><button type="submit">Join</button></form></div>
+        <div><h3>Shop</h3><ul><li><a href="#">Mono 01</a></li><li><a href="#">Mono Trail</a></li><li><a href="#">Socks</a></li><li><a href="#">Gift cards</a></li></ul></div>
+        <div><h3>Help</h3><ul><li><a href="#">Sizing</a></li><li><a href="#">Resoling</a></li><li><a href="#">Returns</a></li></ul></div>
+        <div><h3>Studio</h3><ul><li><a href="#">Journal</a></li><li><a href="#">Stockists</a></li><li><a href="#">Contact</a></li></ul></div>
+      </div>
+      <div>
+        <div class="wordmark" aria-label="Mono Runner">
+          <span class="echo" aria-hidden="true">Mono Runner</span>
+          <span class="echo" aria-hidden="true">Mono Runner</span>
+          <span class="echo" aria-hidden="true">Mono Runner</span>
+          <span class="solid" aria-hidden="true">Mono Runner</span>
+        </div>
+        <div class="legal mono"><span>© 2026 Mono Runner</span><span>Free resoling for life</span><span>Back to top ↑</span></div>
+      </div>
+    </div>
+    <div class="reveal-footer__veil"></div>
+  </footer>
+  <div class="demo-tag"><b>18</b> Footer reveal · awesome-motion-md</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* smooth scroll (standard Lenis + ScrollTrigger hookup) */
+if (!reduceMotion) {
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+}
+
+/* ---------- effect: footer reveal ---------- */
+// The reveal itself is CSS (sticky footer under the page). GSAP only adds depth and the wordmark echoes.
+if (!reduceMotion) {
+  const page = document.querySelector('.page');   // measure the page, not the sticky footer (sticky boxes report their stuck position)
+  const footer = document.querySelector('.reveal-footer');
+  const echoes = gsap.utils.toArray('.wordmark .echo');
+  gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: page, start: 'bottom bottom', end: () => '+=' + footer.offsetHeight, scrub: true },
+  })
+    .from('.reveal-footer__inner', { yPercent: 12, duration: 1 }, 0)    // content rises a little slower than the page
+    .from('.reveal-footer__veil', { opacity: 0.75, duration: 1 }, 0)    // and comes out of the shadow
+    .from('.wordmark .solid', { yPercent: 30, duration: 0.6 }, 0.3)
+    // echoes step out from behind the wordmark in even steps, their slices opening as they go
+    .fromTo(echoes, { y: 0, yPercent: 0, clipPath: 'inset(0% 0% 100% 0%)' },   // y: 0 drops the CSS fallback offset
+      { y: 0, yPercent: (i) => -25 * (i + 1), clipPath: 'inset(0% 0% 74% 0%)', stagger: 0.1, duration: 0.35 }, 0.45);
+}
+
+/* ---------- page dressing ---------- */
+document.querySelector('.legal span:last-child').addEventListener('click', () => (window.lenis ? lenis.scrollTo(0) : scrollTo({ top: 0 })));
+document.querySelector('.legal span:last-child').style.cursor = 'pointer';
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  const max = () => document.documentElement.scrollHeight - innerHeight;
+  A.loop(async () => {
+    await A.moveTo(0.7, 0.45, 200);
+    await A.scrollTo(max(), 2000);
+    await A.wait(500);
+    await A.hoverEl('.cols div:nth-child(2) li:nth-child(1) a', 600);
+    await A.wait(450);
+    await A.hoverEl('.cols div:nth-child(3) li:nth-child(2) a', 500);
+    await A.wait(700);
+    await A.moveTo(0.7, 0.4, 300);
+    await A.scrollTo(max() - innerHeight * 1.1, 1500);
+    await A.wait(400);
+  }, { reset: async () => { const y = max() - innerHeight * 1.1; window.lenis?.scrollTo(y, { immediate: true, force: true }); scrollTo(0, y); await A.wait(400); } });
+}
+</script>
+</body>
+</html>

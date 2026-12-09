@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 Kinetic word intro · awesome-motion-md</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- effect: kinetic word intro ---------- */
+  .kw {
+    --kw-bg: var(--night);
+    --kw-fg: var(--paper);
+    position: fixed; inset: 0; z-index: 100;
+    display: none; background: var(--kw-bg); color: var(--kw-fg);
+    overflow: hidden;
+  }
+  .js .kw { display: block; animation: kw-failsafe 0s 6s forwards; }  /* script never ran? get out of the way */
+  .js .kw.is-ready { animation: none; }
+  @keyframes kw-failsafe { to { visibility: hidden; } }
+  .kw-frame { position: absolute; inset: 0; display: grid; place-items: center; visibility: hidden; }
+  .kw-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+  .kw-word {
+    position: relative; margin: 0;
+    font-weight: 800; letter-spacing: -0.055em; line-height: 0.8; text-transform: uppercase;
+    white-space: nowrap; text-align: center;
+  }
+  .kw-label {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-family: var(--font-serif); font-style: italic; font-size: clamp(22px, 2.6vw, 38px);
+    mix-blend-mode: difference; white-space: nowrap;   /* the label inverts where it crosses a word */
+  }
+  .kw-skip { position: absolute; right: 4vw; top: 26px; z-index: 2; font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--kw-fg); background: none; border: 1px solid rgba(241,238,232,.4); border-radius: 99px; padding: 8px 13px; cursor: pointer; }
+
+  /* ---------- page dressing ---------- */
+  .hero { position: relative; height: 100vh; min-height: 560px; color: var(--paper); overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+  .nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 24px 4vw; }
+  .nav b { font-weight: 700; letter-spacing: -0.03em; font-size: 18px; text-transform: uppercase; }
+  .nav nav { display: flex; gap: 28px; }
+  .nav a { text-decoration: none; }
+  .hero-copy { position: absolute; left: 4vw; right: 4vw; bottom: 6vh; display: flex; justify-content: space-between; align-items: flex-end; gap: 4vw; }
+  .hero-title { font-size: clamp(54px, 9vw, 150px); margin: 0; }
+  .hero-title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .line > span { display: block; }
+  .hero-aside { max-width: 300px; }
+  .hero-aside p { margin: 0 0 18px; font-size: 16px; opacity: .86; }
+  .btn { display: inline-block; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 600; padding: 13px 20px; border-radius: 99px; }
+  .after { padding: 16vh 4vw; display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+  .after h2 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(32px, 4vw, 60px); line-height: 1.02; margin: 0; letter-spacing: -0.02em; }
+  .after p { color: var(--muted); max-width: 40ch; font-size: 18px; margin: 0; align-self: end; }
+  .replay { position: fixed; right: 16px; bottom: 12px; z-index: 200; font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; background: var(--ink); color: var(--paper); border: 0; border-radius: 99px; padding: 9px 14px; cursor: pointer; }
+  .is-autoplay .replay, .is-autoplay .kw-skip { display: none; }
+  @media (max-width: 720px) {
+    .nav nav { display: none; }
+    .hero-copy { flex-direction: column; align-items: flex-start; }
+    .after { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="kw" aria-hidden="true">
+  <!-- One frame per beat. A frame can have footage, a giant word, a small label, or any mix. -->
+  <div class="kw-frame"><span class="kw-label">made for</span></div>
+  <div class="kw-frame"><img src="media/l02.jpg" alt=""><p class="kw-word">Miles</p></div>
+  <div class="kw-frame"><p class="kw-word">not</p></div>
+  <div class="kw-frame"><img src="media/l08.jpg" alt=""><p class="kw-word">Minutes</p></div>
+  <div class="kw-frame"><span class="kw-label">this is</span></div>
+  <div class="kw-frame"><img src="media/p02.jpg" alt=""><p class="kw-word">Mono</p><span class="kw-label">the</span></div>
+  <div class="kw-frame"><img src="media/l06.jpg" alt=""><p class="kw-word">Runner</p></div>
+  <button class="kw-skip" type="button">Skip intro</button>
+</div>
+
+<section class="hero">
+  <img class="hero-bg" src="media/l06.jpg" alt="Abstract navy artwork with a pale ring">
+  <header class="nav"><b>Mono Runner</b><nav class="mono"><a href="#more">Shoes</a><a href="#more">Journal</a><a href="#more">Stores</a></nav></header>
+  <div class="hero-copy">
+    <h1 class="display hero-title"><span class="line"><span>Built for the</span></span><span class="line"><span>long way <em>home.</em></span></span></h1>
+    <div class="hero-aside"><p>The Mono 2. One knit upper, one foam, nothing you will have to think about at kilometre thirty.</p><a class="btn" href="#more">Shop the Mono 2</a></div>
+  </div>
+</section>
+<section class="after" id="more">
+  <h2>Run the long way. We will handle the rest.</h2>
+  <p>Every pair is tested on the same 42 km loop before it goes on sale. If it does not make the loop, it does not make the shelf.</p>
+</section>
+<button class="replay" type="button">Replay</button>
+<div class="demo-tag"><b>02</b> Kinetic word intro · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const intro = document.querySelector('.kw');
+const frames = [...intro.querySelectorAll('.kw-frame')];
+const BEAT = 0.42;   // seconds per word: about 2.4 cuts per second, under the 3-flashes-per-second limit
+
+// Each word fills ~88% of the width, capped so short words don't get taller than ~46% of the screen
+function fitWords() {
+  intro.querySelectorAll('.kw-word').forEach((w) => {
+    w.style.fontSize = '100px';
+    const k = (innerWidth * 0.88) / w.scrollWidth;
+    w.style.fontSize = Math.min(100 * k, innerHeight * 0.46 / 0.8) + 'px';
+  });
+}
+
+function buildIntro() {
+  fitWords();
+  const tl = gsap.timeline();
+  intro.classList.add('is-ready');   // the script works: cancel the CSS failsafe
+  tl.set(intro, { autoAlpha: 1 })
+    .set(frames, { autoAlpha: 0 })
+    .set('.hero-title .line > span', { yPercent: 110 })
+    .set('.nav, .hero-aside', { autoAlpha: 0 });
+  frames.forEach((frame, i) => {
+    const at = i * BEAT + 0.15;
+    const word = frame.querySelector('.kw-word');
+    const img = frame.querySelector('img');
+    tl.set(frame, { autoAlpha: 1 }, at);                       // hard cut in
+    if (i > 0) tl.set(frames[i - 1], { autoAlpha: 0 }, at);    // hard cut out
+    if (word) tl.fromTo(word, { scale: 1.1, yPercent: 6 }, { scale: 1, yPercent: 0, duration: BEAT * 1.6, ease: 'expo.out' }, at);
+    if (img) tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: BEAT * 3, ease: 'power2.out' }, at);
+  });
+  // settle: the last word drops away, the overlay goes, the hero (same image) takes over
+  const last = frames[frames.length - 1];
+  tl.to(last.querySelector('.kw-word'), { yPercent: -30, autoAlpha: 0, duration: 0.45, ease: 'power3.in' }, '+=0.35')
+    .set(intro, { autoAlpha: 0 })
+    .to('.hero-title .line > span', { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 }, '-=0.05')
+    .to('.nav, .hero-aside', { autoAlpha: 1, duration: 0.8, ease: 'power2.out', stagger: 0.1 }, '<0.3');
+  return tl;
+}
+
+let tl;
+function play() {
+  if (tl) tl.kill();
+  scrollTo(0, 0);
+  tl = buildIntro();
+  return tl;
+}
+
+if (reduce) {
+  intro.remove();   // no flashing cuts at all; the hero is already in place
+} else {
+  if (!Autoplay.enabled) document.fonts.ready.then(play);   // measure words with the real font
+  intro.querySelector('.kw-skip').addEventListener('click', () => tl && tl.progress(1));
+  document.querySelector('.replay').addEventListener('click', play);
+  addEventListener('resize', fitWords);
+}
+
+if (Autoplay.enabled && !reduce) {
+  Autoplay.cursor(false);
+  document.fonts.ready.then(() => Autoplay.loop(async () => {
+    await play();
+    await Autoplay.wait(2600);
+  }));
+}
+</script>
+</body>
+</html>

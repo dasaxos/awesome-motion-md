@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31 · Pixel gooey trail · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<style>
+  html, body { height: 100%; }
+  body { background: var(--night); color: var(--paper); overflow: hidden; }
+  .page { position: relative; height: 100%; min-height: 560px; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 40px 40px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .wordmark { font-weight: 700; letter-spacing: -0.04em; font-size: 20px; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .hero { align-self: center; }
+  .hero__kicker { color: rgba(241, 238, 232, 0.55); margin-bottom: 20px; }
+  .hero h1 { font-size: clamp(64px, 11.4vw, 170px); margin: 0; letter-spacing: -0.06em; line-height: 0.86; }
+  .hero h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.03em; color: var(--accent); }
+  .foot { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 24px; align-items: end; }
+  .foot p { margin: 0; font-size: 14px; color: rgba(241, 238, 232, 0.7); max-width: 26ch; }
+  .foot b { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--paper); margin-bottom: 8px; }
+  .mode { border: 1px solid rgba(241, 238, 232, 0.4); background: none; color: inherit; border-radius: 99px; padding: 10px 16px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; transition: background 0.25s, color 0.25s; }
+  .mode:is(:hover, .is-hover, :focus-visible) { background: var(--paper); color: var(--night); }
+  .mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- effect: pixel gooey trail ---------- */
+  .pixel-trail { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: calc(100vw / var(--cols));
+    filter: url(#pixel-goo); mix-blend-mode: difference; }
+  .pixel-trail i { background: var(--cell, #fff); opacity: 0; }
+
+  @media (max-width: 760px) {
+    .page { padding: 18px 16px 28px; }
+    .top nav { display: none; }
+    .foot { grid-template-columns: 1fr; gap: 14px; }
+    .foot p:nth-child(2), .foot p:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="wordmark">North Office</div>
+    <nav class="mono" data-no-trail><a href="#">Work</a><a href="#">Studio</a><a href="#">Contact</a></nav>
+  </header>
+  <main class="hero">
+    <div class="mono hero__kicker">Digital product studio · Malmö</div>
+    <h1 class="display">Built one<br><em>pixel</em> at a time.</h1>
+  </main>
+  <footer class="foot">
+    <p><b>Product</b>Apps and tools people open every day, designed down to the last state.</p>
+    <p><b>Interface</b>Design systems that survive the second year and the fifth team.</p>
+    <p><b>Motion</b>Small moves that explain the product before the copy does.</p>
+    <button class="mode" data-no-trail aria-pressed="false">Colour trail</button>
+  </footer>
+</div>
+
+<div class="pixel-trail" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="pixel-goo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur"/>
+    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/>
+  </filter>
+</svg>
+
+<div class="demo-tag"><b>31</b> Pixel gooey trail · awesome-motion-md</div>
+
+<script>
+/* Pixel gooey trail: grid cells light up along the pointer path and shrink away; a goo filter melts them together. */
+function initPixelTrail(layer, opts = {}) {
+  const o = Object.assign({
+    cell: 64,          // target cell size in px (px-push: 20 columns, 72 px at 1440)
+    ttl: 450,          // ms a cell lives (px-push: 200 ms, no shrink)
+    colors: null,      // e.g. ['#ff5b1f', '#3d5afe', '#18a058'] for the colour variant
+    randomScale: false,
+  }, opts);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;  // no flashing for reduced motion
+  let cols = 0, rows = 0, cells = [], lastIndex = -1, lastCol = -1, lastRow = -1;
+
+  function build() {
+    cols = Math.max(8, Math.round(innerWidth / o.cell));
+    const size = innerWidth / cols;
+    rows = Math.ceil(innerHeight / size);
+    layer.style.setProperty('--cols', cols);
+    layer.innerHTML = '<i></i>'.repeat(cols * rows);
+    cells = [...layer.children];
+    lastIndex = -1;
+  }
+
+  function light(col, row) {
+    if (col < 0 || row < 0 || col >= cols || row >= rows) return;
+    const cell = cells[row * cols + col];
+    const s = o.randomScale ? 0.5 + Math.random() * 1.5 : 1;
+    if (o.colors) cell.style.setProperty('--cell', o.colors[(Math.random() * o.colors.length) | 0]);
+    cell.animate([                                   // on at once, hold, then shrink to nothing
+      { opacity: 1, transform: `scale(${s})` },
+      { opacity: 1, transform: `scale(${s})`, offset: 0.3 },
+      { opacity: 1, transform: 'scale(0)' },
+    ], { duration: o.ttl, easing: 'cubic-bezier(0.55, 0, 1, 0.45)' });
+  }
+
+  function onMove(e) {
+    if (e.target.closest && e.target.closest('[data-no-trail]')) { lastIndex = -1; return; }
+    const size = innerWidth / cols;
+    const col = Math.floor(e.clientX / size), row = Math.floor(e.clientY / size);
+    const index = row * cols + col;
+    if (index === lastIndex) return;
+    if (lastIndex === -1) light(col, row);
+    else {                                           // fast moves skip cells: fill the gap along the line
+      const steps = Math.max(Math.abs(col - lastCol), Math.abs(row - lastRow));
+      for (let k = 1; k <= steps; k++) {
+        light(Math.round(lastCol + ((col - lastCol) * k) / steps), Math.round(lastRow + ((row - lastRow) * k) / steps));
+      }
+    }
+    lastIndex = index; lastCol = col; lastRow = row;
+  }
+
+  build();
+  addEventListener('resize', build);
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', onMove, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { lastIndex = -1; });
+  return { options: o, rebuild: build };
+}
+
+const pixels = initPixelTrail(document.querySelector('.pixel-trail'));
+
+/* demo dressing: switch between the mono trail and the colour variant */
+const modeBtn = document.querySelector('.mode');
+modeBtn.addEventListener('click', () => {
+  if (!pixels) return;
+  const on = modeBtn.getAttribute('aria-pressed') !== 'true';
+  modeBtn.setAttribute('aria-pressed', on);
+  modeBtn.textContent = on ? 'Mono trail' : 'Colour trail';
+  pixels.options.colors = on ? ['#ff5b1f', '#3d5afe', '#18a058', '#f1eee8'] : null;
+  pixels.options.randomScale = on;
+  if (!on) document.querySelectorAll('.pixel-trail i').forEach((c) => c.style.removeProperty('--cell'));
+});
+
+/* autoplay: smooth path through points. Same idea as Autoplay.path, but time-based over short moveTo
+   steps, so a first frame stamped before performance.now() can't break it. */
+const AP = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointermove', (e) => { AP.x = e.clientX; AP.y = e.clientY; }, true);
+async function glide(points, ms) {
+  if (!Autoplay.enabled) return;
+  const P = [[AP.x, AP.y], ...points.map(([x, y]) => [x <= 1 ? x * innerWidth : x, y <= 1 ? y * innerHeight : y])];
+  const n = P.length - 1, t0 = performance.now();
+  for (let t = 0; t < 1; t = Math.min(1, (performance.now() - t0) / ms)) {
+    const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
+    const cr = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u);
+    await Autoplay.moveTo(Math.max(2, cr(0)), Math.max(2, cr(1)), 16, 'linear');
+  }
+  await Autoplay.moveTo(Math.max(2, P[n][0]), Math.max(2, P[n][1]), 16, 'linear');
+}
+
+/* autoplay showcase: loops through the headline, switch to colour, loop again, switch back */
+Autoplay.loop(async () => {
+  await glide([[0.2, 0.35], [0.42, 0.28], [0.62, 0.45], [0.48, 0.62], [0.24, 0.55], [0.3, 0.38], [0.55, 0.36]], 2600);
+  await glide([[0.75, 0.5], [0.68, 0.7], [0.52, 0.66]], 1000);
+  await Autoplay.hoverEl('.mode', 900);
+  await Autoplay.click();                                        // colour variant
+  await glide([[0.7, 0.62], [0.5, 0.38], [0.26, 0.3], [0.16, 0.5], [0.4, 0.6], [0.66, 0.42]], 2500);
+  await Autoplay.hoverEl('.mode', 900);
+  await Autoplay.click();                                        // back to mono for a clean loop
+  await Autoplay.moveTo(0.62, 0.66, 600);
+});
+</script>
+</body>
+</html>

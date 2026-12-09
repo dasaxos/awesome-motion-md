@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>35 · Brush-stroke wipe · awesome-motion-md</title>
+<script>
+  // Cover the page with the stroke before first paint; a failsafe un-covers it if the script never runs.
+  document.documentElement.classList.add('js-brush');
+  setTimeout(() => { if (!window.brushReady) document.documentElement.classList.remove('js-brush'); }, 3000);
+</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  :root { --brush: var(--accent); --brush-ink: var(--ink); --bg: var(--paper); --fg: var(--ink); }
+  body { background: var(--bg); color: var(--fg); transition: background-color .01s; overflow-x: hidden; }
+  body[data-theme="night"] { --bg: var(--night); --fg: var(--paper); }
+  body[data-theme="sand"] { --bg: var(--paper-2); }
+
+  /* Header */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+    padding: 22px clamp(16px, 3vw, 40px); color: var(--fg); }
+  .brand { font-weight: 700; font-size: 19px; letter-spacing: -0.03em; text-decoration: none; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; font-size: 22px; letter-spacing: 0; margin-left: 3px; }
+  .nav__links { display: flex; gap: clamp(14px, 3vw, 40px); }
+  .nav__links a, .nav__cta { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; position: relative; padding: 6px 0; }
+  .nav__links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease-out); }
+  .nav__links a:is(:hover, .is-hover, [aria-current="page"])::after { transform: scaleX(1); transform-origin: left; }
+  .nav__cta { border: 1px solid currentColor; border-radius: 99px; padding: 9px 16px; }
+
+  /* Views */
+  .view { min-height: 100vh; padding: 120px clamp(16px, 3vw, 40px) 40px; display: grid; position: relative; }
+  .view[hidden] { display: none; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
+  .headline { font-size: clamp(54px, 10.4vw, 158px); font-weight: 600; letter-spacing: -0.055em; line-height: .88; margin: 18px 0 0; }
+  .headline:focus { outline: none; }
+  .headline em { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+  .line { display: block; overflow: clip; padding-bottom: .06em; margin-bottom: -.06em; }
+  .line > span { display: block; }
+  .media { overflow: hidden; border-radius: 6px; }
+  .media img { width: 100%; height: 100%; object-fit: cover; }
+  .copy { max-width: 34ch; font-size: 15px; line-height: 1.5; opacity: .8; }
+  .meta { display: flex; gap: 28px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .6; }
+
+  .v-home { grid-template-columns: 1fr minmax(240px, 30vw); gap: 4vw; align-items: end; }
+  .v-home .media { height: min(64vh, 560px); }
+  .v-home .bottom { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-top: 6vh; }
+  .v-origins { grid-template-rows: auto 1fr; gap: 4vh; }
+  .v-origins .media { height: 34vh; }
+  .v-origins .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; font-size: 15px; border-top: 1px solid rgba(241,238,232,.18); padding-top: 14px; }
+  .v-origins .row b { display: block; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; }
+  .v-roast { grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: auto 1fr; gap: 3vh 2vw; align-items: end; }
+  .v-roast > div { display: contents; }
+  .v-roast .headline-wrap { grid-column: 1 / -1; }
+  .v-roast .media { height: 30vh; }
+  .v-roast .copy { align-self: end; margin: 0; }
+
+  /* The brush overlay: one fat stroke in a stretched 1000 x 1000 viewBox */
+  .brush { position: fixed; inset: 0; z-index: 50; pointer-events: none; visibility: hidden; }
+  .brush.is-active, .js-brush .brush { visibility: visible; pointer-events: auto; }
+  .brush svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .brush path { fill: none; stroke: var(--brush); stroke-linecap: round; stroke-linejoin: round;
+    stroke-width: 320; }
+  .brush__label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--brush-ink);
+    font-family: var(--font-serif); font-style: italic; font-size: clamp(56px, 9vw, 132px); line-height: 1; opacity: 0; white-space: nowrap; }
+  .brush__label small { display: block; font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; font-style: normal; text-align: center; margin-bottom: 14px; }
+
+  .replay { position: fixed; right: 16px; bottom: 14px; z-index: 30; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .04em;
+    background: none; border: 1px solid currentColor; color: var(--fg); border-radius: 99px; padding: 7px 12px; cursor: pointer; opacity: .7; }
+  .is-autoplay .replay { display: none; }
+
+  @media (max-width: 720px) {
+    .nav__links { gap: 14px; } .nav__cta { display: none; }
+    .v-home, .v-roast { grid-template-columns: 1fr; align-content: end; }
+    .v-home .media { height: 34vh; order: -1; }
+    .v-roast .media + .media { display: none; } .v-roast .media { height: 26vh; }
+    .v-origins .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-theme="paper">
+<header class="nav">
+  <a class="brand" href="#home" data-view-link="home">Halden<i>Coffee</i></a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="#home" data-view-link="home" aria-current="page">Home</a>
+    <a href="#origins" data-view-link="origins">Origins</a>
+    <a href="#roastery" data-view-link="roastery">Roastery</a>
+  </nav>
+  <a class="nav__cta" href="#roastery" data-view-link="roastery">Shop beans</a>
+</header>
+
+<main>
+  <section class="view v-home" data-view="home" data-theme="paper" data-title="Home">
+    <div>
+      <p class="eyebrow">Small-batch roaster · Est. 2019</p>
+      <h1 class="headline" tabindex="-1"><span class="line"><span>Slow roast,</span></span><span class="line"><span>bright <em>cup.</em></span></span></h1>
+      <div class="bottom">
+        <p class="copy">Single-origin beans, roasted twice a week in a converted boat shed by the harbour.</p>
+        <p class="meta"><span>Batch 214</span><span>Ships Tue + Fri</span></p>
+      </div>
+    </div>
+    <figure class="media" style="margin:0"><img src="media/p03.jpg" alt="Abstract warm artwork"></figure>
+  </section>
+
+  <section class="view v-origins" data-view="origins" data-theme="night" data-title="Origins" hidden>
+    <div>
+      <p class="eyebrow">Where the beans grow</p>
+      <h1 class="headline" tabindex="-1"><span class="line"><span>Three farms,</span></span><span class="line"><span>one <em>valley.</em></span></span></h1>
+    </div>
+    <div style="display:grid;gap:20px;align-content:end">
+      <figure class="media" style="margin:0"><img src="media/l02.jpg" alt="Abstract landscape artwork"></figure>
+      <div class="row"><p><b>Finca Alta</b>Washed, 1,850 m</p><p><b>Los Robles</b>Honey process, 1,600 m</p><p><b>El Mirador</b>Natural, 1,720 m</p></div>
+    </div>
+  </section>
+
+  <section class="view v-roast" data-view="roastery" data-theme="sand" data-title="Roastery" hidden>
+    <div>
+      <div class="headline-wrap">
+        <p class="eyebrow">The boat shed</p>
+        <h1 class="headline" tabindex="-1"><span class="line"><span>Fire, air and</span></span><span class="line"><span><em>patience.</em></span></span></h1>
+      </div>
+      <p class="copy">One 15 kg drum, one roaster, fourteen minutes a batch. Open Saturdays from nine.</p>
+    </div>
+    <figure class="media" style="margin:0"><img src="media/p07.jpg" alt="Abstract artwork in amber tones"></figure>
+    <figure class="media" style="margin:0"><img src="media/p11.jpg" alt="Abstract artwork in soft tones"></figure>
+  </section>
+</main>
+
+<div class="brush" data-brush aria-hidden="true">
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <path d="M-260 1080C-203 1050 -18 933 80 900C178 867 253 897 330 880C407 863 495 840 540 800C585 760 610 675 600 640C590 605 510 577 480 590C450 603 407 668 420 720C433 772 493 870 560 900C627 930 727 917 820 900C913 883 1052 843 1120 800C1188 757 1250 673 1230 640C1210 607 1085 597 1000 600C915 603 813 660 720 660C627 660 530 600 440 600C350 600 273 667 180 660C87 653 -63 603 -120 560C-177 517 -200 430 -160 400C-120 370 30 377 120 380C210 383 293 425 380 420C467 415 553 353 640 350C727 347 810 403 900 400C990 397 1127 367 1180 330C1233 293 1263 203 1220 170C1177 137 1017 147 920 150C823 153 733 228 640 230C547 232 450 163 360 160C270 157 187 215 100 210C13 205 -137 168 -160 130C-183 92 -140 7 -80 -20C-20 -47 117 30 200 40C283 50 357 133 420 120C483 107 597 73 600 40C603 7 553 -58 520 -60C487 -62 393 -30 400 10C407 50 490 112 560 120C630 128 705 93 820 60C935 27 1155 -57 1250 -80"/>
+  </svg>
+  <p class="brush__label" data-brush-label></p>
+</div>
+
+<button class="replay" type="button" data-replay>Replay loader</button>
+<div class="demo-tag"><b>35</b> Brush-stroke wipe · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const brush = document.querySelector('[data-brush]');
+  const stroke = brush.querySelector('path');
+  const label = brush.querySelector('[data-brush-label]');
+  const views = [...document.querySelectorAll('[data-view]')];
+  const MIN = 40, MAX = 320;          // stroke width in viewBox units; 320 covers any aspect ratio
+  const LEN = stroke.getTotalLength(); // real length: GSAP rounds px values, so a pathLength="1" trick would jump
+  gsap.set(stroke, { strokeDasharray: `${LEN} ${LEN}`, strokeDashoffset: 0 });
+  let current = views[0], busy = false;
+  window.brushReady = true;
+
+  // 1 · Draw the stroke in while it swells until the screen is solid
+  function cover(text) {
+    label.innerHTML = text ? `<small>Next</small>${text}` : '';
+    brush.classList.add('is-active');
+    return gsap.timeline()
+      .fromTo(stroke, { strokeDashoffset: LEN, strokeWidth: MIN },
+        { strokeDashoffset: 0, strokeWidth: MAX, duration: 1, ease: 'power1.inOut' })
+      .fromTo(label, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.7);
+  }
+
+  // 2 · Undraw from the start (the tail leaves the same way it came) while it thins
+  function uncover() {
+    return gsap.timeline({ onComplete: () => { brush.classList.remove('is-active'); document.documentElement.classList.remove('js-brush'); } })
+      .to(label, { autoAlpha: 0, y: -20, duration: 0.3, ease: 'power2.in' }, 0)
+      .to(stroke, { strokeDashoffset: -LEN, duration: 1.15, ease: 'power1.inOut' }, 0.1)
+      .to(stroke, { strokeWidth: MIN * 2, duration: 1.15, ease: 'power2.in' }, 0.1);
+  }
+
+  // 3 · New content rises just as the stroke clears
+  function revealIn(view) {
+    const lines = view.querySelectorAll('.line > span');
+    const media = view.querySelectorAll('.media img');
+    const rest = view.querySelectorAll('.eyebrow, .copy, .meta, .row');
+    const tl = gsap.timeline();
+    tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.08 })
+      .fromTo(media, { scale: 1.15 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
+      .fromTo(rest, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.05 }, 0.15);
+    return tl;
+  }
+
+  function swap(next) {
+    current.hidden = true;
+    next.hidden = false;
+    document.body.dataset.theme = next.dataset.theme;
+    document.querySelectorAll('.nav__links a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.viewLink === next.dataset.view));
+    if (document.querySelector('.nav__links [aria-current]')) document.querySelector('.nav__links [aria-current]').setAttribute('aria-current', 'page');
+    window.scrollTo(0, 0);
+    current = next;
+    gsap.set(next.querySelectorAll('.line > span'), { yPercent: 110 });
+  }
+
+  async function go(name) {
+    const next = views.find((v) => v.dataset.view === name);
+    if (busy || !next || next === current) return;
+    busy = true;
+    if (reduce) {
+      swap(next);
+      gsap.set(next.querySelectorAll('.line > span'), { yPercent: 0 });
+      await gsap.fromTo('main', { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    } else {
+      await cover(next.dataset.title);
+      swap(next);
+      await gsap.delayedCall(0.2, () => {});         // hold a beat while the new page settles
+      const out = uncover();
+      out.add(revealIn(next), 0.55);
+      await out;
+    }
+    next.querySelector('h1').focus({ preventScroll: true });
+    busy = false;
+  }
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-view-link]');
+    if (!link) return;
+    e.preventDefault();
+    go(link.dataset.viewLink);
+  });
+
+  // First load: the same enter half doubles as the loader
+  function intro() {
+    if (reduce) { brush.classList.remove('is-active'); document.documentElement.classList.remove('js-brush'); return Promise.resolve(); }
+    brush.classList.add('is-active');
+    gsap.set(stroke, { strokeDashoffset: 0, strokeWidth: MAX });
+    gsap.set(current.querySelectorAll('.line > span'), { yPercent: 110 });
+    const out = uncover();
+    out.add(revealIn(current), 0.55);
+    return out;
+  }
+  document.fonts.ready.then(() => gsap.delayedCall(0.3, intro));
+
+  document.querySelector('[data-replay]').addEventListener('click', async () => {
+    if (busy || reduce) return;
+    busy = true;
+    await cover('');
+    await intro();
+    busy = false;
+  });
+
+  // Autoplay showcase: three route changes that end back on Home, so the loop is seamless
+  const A = window.Autoplay;
+  if (A.enabled && !reduce) {
+    let first = true;
+    A.loop(async () => {
+      await A.hoverEl('.nav__links [data-view-link="origins"]', 650);
+      await A.click(); await A.wait(2900);
+      await A.moveTo(0.62, 0.55, 700);
+      await A.hoverEl('.nav__links [data-view-link="roastery"]', 650);
+      await A.click(); await A.wait(2900);
+      await A.moveTo(0.5, 0.6, 600);
+      await A.hoverEl('.nav__links [data-view-link="home"]', 650);
+      await A.click(); await A.wait(2600);
+    }, { reset: async () => { if (first) { first = false; await A.wait(2300); } } });
+  }
+})();
+</script>
+</body>
+</html>

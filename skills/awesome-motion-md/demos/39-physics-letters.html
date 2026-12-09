@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>39 · Physics letters · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  :root { --pit-bg: var(--night); --glyph: var(--paper); --hot: var(--accent); }
+  html, body { height: 100%; }
+  body { background: var(--pit-bg); color: var(--paper); overflow: hidden; }
+
+  .bar { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+    padding: 20px clamp(16px, 3vw, 36px); font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+  .bar span { color: rgba(241, 238, 232, .5); }
+  .bar button { pointer-events: auto; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--paper); background: none;
+    border: 1px solid rgba(241, 238, 232, .35); border-radius: 99px; padding: 8px 14px; cursor: pointer; transition: background .25s, color .25s; }
+  .bar button:is(:hover, .is-hover, :focus-visible) { background: var(--paper); color: var(--ink); }
+
+  /* The pit. Without JS (or with reduced motion) it is a normal footer: big word, links in a row. */
+  .pit { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pit canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+  .pit__back { position: absolute; left: clamp(16px, 3vw, 36px); top: 15vh; z-index: 1; margin: 0; max-width: 11ch;
+    font: 400 clamp(40px, 6.4vw, 96px)/.95 var(--font-serif); letter-spacing: -.02em; color: rgba(241, 238, 232, .9); }
+  .pit__back em { color: var(--hot); }
+  .pit__foot { position: absolute; right: clamp(16px, 3vw, 36px); top: 15vh; z-index: 1; text-align: right; margin: 0;
+    font: 11px/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: rgba(241, 238, 232, .45); }
+  .pit__word { position: absolute; left: 0; right: 0; bottom: 18vh; margin: 0; text-align: center; font-weight: 800;
+    font-size: min(17vw, 30vh); letter-spacing: -.04em; line-height: .8; color: var(--glyph); }
+  .pit__links { position: absolute; left: 0; right: 0; bottom: 6vh; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .pill { z-index: 3; display: inline-block; padding: .85em 1.4em; border-radius: 99px; font: 600 clamp(13px, 1.3vw, 17px)/1 var(--font-sans);
+    letter-spacing: -.01em; text-decoration: none; white-space: nowrap; color: var(--paper); border: 1.5px solid currentColor; cursor: grab; }
+  .pill--hot { background: var(--hot); border-color: var(--hot); color: var(--ink); }
+  .pit.is-live .pit__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pit.is-live .pit__links { inset: 0; display: block; pointer-events: none; }
+  .pit.is-live .pill { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: auto; }
+  .pit.is-grabbing, .pit.is-grabbing .pill { cursor: grabbing; }
+  .pill:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .is-autoplay .bar button { visibility: hidden; }
+  @media (max-width: 720px) { .pit__foot { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar"><b>North Office</b><span>Studio for brands, type &amp; motion</span><button type="button" data-drop>Drop again</button></header>
+
+<footer class="pit" data-pit>
+  <p class="pit__back">Let's make something <em>loud.</em></p>
+  <p class="pit__foot">Oslo · Lisbon<br>Mon to Fri, 9 to 6<br>&copy; 2026 North Office</p>
+  <h2 class="pit__word" data-word>North Office</h2>
+  <nav class="pit__links" aria-label="Contact">
+    <a class="pill pill--hot" href="mailto:hello@northoffice.studio">hello@northoffice.studio</a>
+    <a class="pill" href="#instagram">Instagram</a>
+    <a class="pill" href="#newsletter">Newsletter</a>
+  </nav>
+</footer>
+
+<div class="demo-tag"><b>39</b> Physics letters · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+(() => {
+  const { Engine, Bodies, Body, Composite, Constraint, Query } = Matter;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pit = document.querySelector('[data-pit]');
+  const word = pit.querySelector('[data-word]').textContent.toUpperCase();
+  const pills = [...pit.querySelectorAll('.pill')];
+  const css = getComputedStyle(document.documentElement);
+  const INK = css.getPropertyValue('--glyph').trim() || '#f1eee8', HOT = css.getPropertyValue('--hot').trim() || '#ff5b1f';
+  const FONT = (s) => `800 ${s}px "Inter Tight", system-ui, sans-serif`;
+
+  if (reduce) return; // reduced motion: keep the static footer (word + links in a row)
+
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  pit.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  const engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.0012 } });
+  const world = engine.world;
+  let W = 0, H = 0, size = 0, walls = [], items = [], grab = null;
+  const timers = [];
+
+  function setup() {
+    W = pit.clientWidth; H = pit.clientHeight;
+    const dpr = Math.min(devicePixelRatio, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    size = Math.round(Math.min(W * 0.17, H * 0.3));
+    Composite.remove(world, walls);
+    const t = 400, o = { isStatic: true };
+    walls = [
+      Bodies.rectangle(W / 2, H + t / 2, W + t * 2, t, o),        // floor
+      Bodies.rectangle(-t / 2, 0, t, H * 4, o),                    // left wall
+      Bodies.rectangle(W + t / 2, 0, t, H * 4, o),                 // right wall
+    ];
+    Composite.add(world, walls);
+  }
+
+  // Measure each glyph's ink box so the body hugs the letter, not the font's line box
+  function glyph(ch) {
+    ctx.font = FONT(size);
+    const m = ctx.measureText(ch);
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    return { w, h, cx: (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, cy: (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2 };
+  }
+
+  const physics = { restitution: 0.32, friction: 0.35, frictionAir: 0.012, density: 0.002 };
+
+  // Open the floor so the old pile falls away, then rain new letters in
+  function refill() {
+    timers.splice(0).forEach(clearTimeout);
+    if (!items.length) return drop();
+    Composite.remove(world, walls[0]);
+    items.forEach((it) => Body.setVelocity(it.body, { x: it.body.velocity.x, y: Math.max(it.body.velocity.y, 4) }));
+    later(650, () => { Composite.add(world, walls[0]); drop(); });
+  }
+
+  function drop() {
+    timers.splice(0).forEach(clearTimeout);
+    items.forEach((it) => Composite.remove(world, it.body));
+    items = [];
+    const chars = [...word], gap = size * 0.05;
+    const metrics = chars.map((ch) => (ch === ' ' ? null : glyph(ch)));
+    const lineW = metrics.reduce((s, m) => s + (m ? m.w + gap : size * 0.28), 0);
+    const twoLines = lineW > W * 0.9;
+    let x = twoLines ? 0 : (W - lineW) / 2, line = 0, n = 0;
+    chars.forEach((ch, i) => {
+      const m = metrics[i];
+      if (!m) { if (twoLines) { line = 1; x = 0; } else x += size * 0.28; return; }
+      if (twoLines && x === 0) x = (W - lineWidth(metrics, i)) / 2;
+      const px = x + m.w / 2, py = -size * 0.7 - line * size * 1.1;
+      x += m.w + gap;
+      const isO = ch === 'O';
+      const body = isO
+        ? Bodies.circle(px, py, Math.max(m.w, m.h) / 2, physics)
+        : Bodies.rectangle(px, py, m.w + 4, m.h + 4, { ...physics, chamfer: { radius: Math.min(m.w, m.h) * 0.12 } });
+      later(n++ * 70, () => {
+        Body.setAngle(body, (Math.random() - 0.5) * 0.5);
+        Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.06);
+        Composite.add(world, body);
+        items.push({ body, ch, m, color: isO ? HOT : INK });
+      });
+    });
+    // Links fall last, so they land on top of the pile and stay clickable
+    pills.forEach((el, i) => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const body = Bodies.rectangle(W * (0.3 + i * 0.2), -h - i * 60, w, h, { ...physics, chamfer: { radius: h / 2 } });
+      later(n * 70 + 250 + i * 160, () => { Composite.add(world, body); items.push({ body, el, w, h }); });
+    });
+    const ball = Bodies.circle(W * 0.8, -size, size * 0.22, { ...physics, restitution: 0.6 });
+    later(n * 70 + 100, () => { Composite.add(world, ball); items.push({ body: ball, ball: true, r: size * 0.22 }); });
+  }
+  function lineWidth(metrics, from) {
+    let w = 0; for (let i = from; i < metrics.length && metrics[i]; i++) w += metrics[i].w + size * 0.05; return w;
+  }
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+  // Pointer: grab with a spring constraint and throw on release; brushing past flicks letters along
+  const local = (e) => { const r = pit.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  let downAt = null, dragged = false;
+  pit.addEventListener('pointerdown', (e) => {
+    const p = local(e);
+    const hit = Query.point(items.map((it) => it.body), p)[0];
+    downAt = p; dragged = false;
+    if (!hit) return;
+    grab = Constraint.create({ pointA: p, bodyB: hit, pointB: { x: p.x - hit.position.x, y: p.y - hit.position.y }, stiffness: 0.2, damping: 0.08, angularStiffness: 0, length: 0 });
+    Composite.add(world, grab);
+    pit.classList.add('is-grabbing');
+    try { pit.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointers have no capture */ }
+  });
+  let prev = null;
+  addEventListener('pointermove', (e) => {
+    const p = local(e);
+    if (downAt && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 6) dragged = true;
+    if (grab) grab.pointA = p;
+    else if (prev) {
+      const dx = p.x - prev.x, dy = p.y - prev.y;
+      const now = performance.now();
+      for (const b of Query.point(items.map((it) => it.body), p)) {
+        if (now - (b.kicked || 0) < 160) continue; // one flick per brush, not one per mousemove
+        b.kicked = now;
+        const vx = b.velocity.x + dx * 0.25, vy = b.velocity.y + dy * 0.25 - 1.5, k = Math.min(1, 7 / Math.hypot(vx, vy));
+        Body.setVelocity(b, { x: vx * k, y: vy * k });
+        Body.setAngularVelocity(b, b.angularVelocity + dx * 0.002);
+      }
+    }
+    prev = p;
+  });
+  addEventListener('pointerup', () => {
+    if (grab) { Composite.remove(world, grab); grab = null; pit.classList.remove('is-grabbing'); }
+    downAt = null;
+  });
+  pit.addEventListener('pointerleave', () => { prev = null; });
+  pit.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); dragged = false; } }, true); // a throw is not a click
+
+  // Fixed 60 Hz steps, drawn every frame; paused while off-screen
+  let running = false, last = 0, acc = 0;
+  function frame(now) {
+    if (!running) return;
+    acc += Math.min(now - last, 100); last = now;
+    while (acc >= 1000 / 60) { Engine.update(engine, 1000 / 60); acc -= 1000 / 60; }
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = FONT(size); ctx.textBaseline = 'alphabetic';
+    for (const it of items) {
+      const { x, y } = it.body.position, a = it.body.angle;
+      if (it.el) { it.el.style.transform = `translate(${x - it.w / 2}px, ${y - it.h / 2}px) rotate(${a}rad)`; continue; }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      if (it.ball) { ctx.fillStyle = '#3d5afe'; ctx.beginPath(); ctx.arc(0, 0, it.r, 0, 7); ctx.fill(); }
+      else { ctx.fillStyle = it.color; ctx.fillText(it.ch, -it.m.cx, -it.m.cy); }
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  function start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+  function stop() { running = false; }
+
+  // Drop the letters the first time the pit scrolls into view
+  let started = false;
+  const io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (!started) { started = true; drop(); } start(); } else stop();
+  }, { threshold: 0.3 });
+
+  let lastW = 0;
+  addEventListener('resize', () => {
+    clearTimeout(setup.t);
+    setup.t = setTimeout(() => { const w = pit.clientWidth; setup(); if (Math.abs(w - lastW) > 40) { lastW = w; drop(); } }, 200);
+  });
+  document.querySelector('[data-drop]').addEventListener('click', refill);
+
+  document.fonts.load(FONT(100)).then(() => {
+    setup(); lastW = W;
+    pit.classList.add('is-live');
+    pills.forEach((el) => { el.style.transform = 'translate(-999px, 0)'; });
+    io.observe(pit);
+  });
+
+  // Autoplay: drop, brush through the pile, then grab and throw two letters and a link
+  window.pitDemo = {
+    find: (ch) => { const it = items.find((i) => i.ch === ch || (i.el && i.el.textContent.startsWith(ch))); return it && { x: it.body.position.x, y: it.body.position.y }; },
+  };
+  const A = window.Autoplay;
+  if (A.enabled) {
+    // moveTo-based paths (A.drag/A.path can throw on their first frame)
+    const glide = async (pts, ms) => { for (const [x, y] of pts) await A.moveTo(x, y, ms / pts.length, 'linear'); };
+    const toss = async (ch, dx, dy) => {
+      const p = window.pitDemo.find(ch); if (!p) return;
+      await A.moveTo(p.x, p.y, 550);
+      await A.down();
+      await glide([[p.x + dx * 0.35, p.y + dy * 0.6], [p.x + dx, p.y + dy]], 420);
+      await A.up();
+    };
+    A.loop(async () => {
+      await A.wait(2100);
+      await A.moveTo(innerWidth * 0.96, innerHeight * 0.8, 500);
+      await glide([[innerWidth * 0.6, innerHeight * 0.86], [innerWidth * 0.3, innerHeight * 0.78], [innerWidth * 0.06, innerHeight * 0.88]], 1300);
+      await toss('R', 260, -420); await A.wait(900);
+      await toss('F', -320, -380); await A.wait(900);
+      await toss('hello', 120, -360); await A.wait(1200);
+    }, { reset: async () => { if (started) { refill(); await A.wait(650); } } });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24 · Neighbour-push hover · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  body { min-height: 100vh; overflow-x: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: 0; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { text-decoration: none; }
+  .intro { display: grid; grid-template-columns: 1fr minmax(240px, 300px); align-items: end; gap: 40px; padding: 18px 40px 0; }
+  .intro h1 { margin: 0; font-size: clamp(56px, 9vw, 124px); }
+  .intro h1 em { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: -0.02em; }
+  .intro p { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+  .stage { display: flex; justify-content: center; padding: 40px 40px 70px; }
+  .hint { display: flex; justify-content: space-between; padding: 0 40px; position: absolute; left: 0; right: 0; bottom: 18px; }
+  .hint span:first-child { visibility: hidden; }
+
+  /* ---------- effect: neighbour-push hover ---------- */
+  .push-row {
+    --push-ease: cubic-bezier(0.3, 0.075, 0, 1);   /* Extrafazant's "move" curve */
+    --push-dur: 0.8s;
+    display: flex; gap: 0; justify-content: center;
+  }
+  .push-card {
+    /* rest pose comes from --r0 / --y0 (set inline per card); JS writes --x --y --r --s on hover */
+    --x: 0px; --y: var(--y0, 0px); --r: var(--r0, 0deg); --s: 1;
+    position: relative; flex: 0 0 auto; width: 236px; margin: 0 -6px;
+    display: flex; flex-direction: column; padding: 10px; border-radius: 6px;
+    background: var(--card, #ff5b1f); color: var(--card-ink, #fff); text-decoration: none;
+    translate: var(--x) var(--y); rotate: var(--r); scale: var(--s);
+    box-shadow: 0 10px 24px -14px rgba(17, 17, 17, 0.45);
+    transition: translate var(--push-dur) var(--push-ease), rotate var(--push-dur) var(--push-ease),
+                scale var(--push-dur) var(--push-ease), box-shadow var(--push-dur) var(--push-ease);
+    will-change: translate, rotate, scale;
+  }
+  .push-card.is-active { z-index: 2; box-shadow: 0 34px 60px -26px rgba(17, 17, 17, 0.55); }
+  .push-card__media { aspect-ratio: 1 / 1.08; overflow: hidden; border-radius: 3px; }
+  .push-card__media img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.8s var(--push-ease); }
+  .push-card.is-active .push-card__media img { scale: 1.12; transition: scale 4s cubic-bezier(0.2, 0.6, 0.3, 1); }
+  .push-card h3 { margin: 14px 2px 2px; font-size: 32px; font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; }
+  .push-card p { margin: 4px 2px 6px; font-family: var(--font-serif); font-size: 17px; line-height: 1.1; opacity: 0.85; }
+  .push-card__go {
+    position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--paper); color: var(--ink); font-size: 18px;
+    opacity: 0; scale: 0.6; transition: opacity 0.3s, scale 0.5s var(--push-ease);
+  }
+  .push-card.is-active .push-card__go { opacity: 1; scale: 1; }
+  .push-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .push-card, .push-card__media img { transition: none; }
+    .push-card.is-active { outline: 3px solid var(--ink); outline-offset: 4px; }
+  }
+  @media (max-width: 760px) {
+    .intro { grid-template-columns: 1fr; gap: 12px; padding: 8px 20px 0; }
+    .top { padding: 20px; } .top nav a:not(:last-child) { display: none; }
+    .stage { display: block; padding: 28px 0 60px; }
+    .push-row { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 24px 20px 30px; }
+    .push-card { width: 200px; margin: 0 6px; scroll-snap-align: center; }
+    .hint { position: static; padding: 0 20px 24px; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">North <i>Office</i></div>
+    <nav class="mono"><a href="#">Work</a><a href="#">Services</a><a href="#">Contact</a></nav>
+  </header>
+
+  <section class="intro">
+    <h1 class="display">What we <em>make</em></h1>
+    <p>A five-person studio in Rotterdam. We take on four projects a year and see each one through, from first sketch to launch day.</p>
+  </section>
+
+  <main class="stage">
+    <div class="push-row" aria-label="Services">
+      <a class="push-card" href="#identity" style="--r0:-4deg; --y0:10px; --card:#ff5b1f; --card-ink:#111">
+        <div class="push-card__media"><img src="media/p06.jpg" alt=""></div>
+        <h3>Identity</h3><p>Marks that outlast the trend cycle.</p>
+        <span class="push-card__go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="push-card" href="#motion" style="--r0:2.5deg; --y0:-8px; --card:#3d5afe">
+        <div class="push-card__media"><img src="media/p04.jpg" alt=""></div>
+        <h3>Motion</h3><p>Logos, loops and launch films.</p>
+        <span class="push-card__go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="push-card" href="#web" style="--r0:-1.5deg; --y0:14px; --card:#1a1a1d">
+        <div class="push-card__media"><img src="media/p16.jpg" alt=""></div>
+        <h3>Web</h3><p>Sites that feel made, not assembled.</p>
+        <span class="push-card__go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="push-card" href="#print" style="--r0:3.5deg; --y0:-4px; --card:#18a058">
+        <div class="push-card__media"><img src="media/p05.jpg" alt=""></div>
+        <h3>Print</h3><p>Books, menus and packaging.</p>
+        <span class="push-card__go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="push-card" href="#spaces" style="--r0:-3deg; --y0:8px; --card:#e6e1d8; --card-ink:#111">
+        <div class="push-card__media"><img src="media/p02.jpg" alt=""></div>
+        <h3>Spaces</h3><p>Signs, wayfinding, shopfronts.</p>
+        <span class="push-card__go" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </main>
+
+  <div class="hint mono muted"><span>.</span><span>Hover a card</span></div>
+  <div class="demo-tag"><b>24</b> Neighbour-push hover · awesome-motion-md</div>
+
+<script>
+/* ---------- effect: neighbour-push hover ---------- */
+(() => {
+  const row = document.querySelector('.push-row');
+  if (!row) return;
+  const cards = [...row.querySelectorAll('.push-card')];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const fineHover = matchMedia('(hover: hover) and (pointer: fine)');
+  const CFG = { grow: 1.075, gap: 12, tilt: 5, lift: -12 };   // Extrafazant: 1.075, ~10 px, up to 5 deg
+  let rest = [];
+
+  const enabled = () => !reduceMotion.matches && (fineHover.matches || window.Autoplay?.enabled) && innerWidth > 760;
+
+  // Untransformed geometry (offset* ignores transforms, so this is the rest layout)
+  function measure() {
+    rest = cards.map((c) => {
+      const cs = getComputedStyle(c);
+      return { cx: c.offsetLeft + c.offsetWidth / 2, w: c.offsetWidth, h: c.offsetHeight,
+               r: parseFloat(cs.getPropertyValue('--r0')) || 0, y: parseFloat(cs.getPropertyValue('--y0')) || 0 };
+    });
+  }
+  // Half of a card's horizontal footprint at scale s and rotation deg
+  function half(k, s, deg) {
+    const a = Math.abs(deg) * Math.PI / 180;
+    return s * (rest[k].w / 2 * Math.cos(a) + rest[k].h / 2 * Math.sin(a));
+  }
+
+  function focus(i) {
+    if (!enabled()) { cards.forEach((c, j) => c.classList.toggle('is-active', j === i)); return; }
+    const n = cards.length, s = [], rot = [], x = new Array(n).fill(0);
+    for (let j = 0; j < n; j++) {
+      const d = Math.abs(j - i);
+      const fall = d === 0 ? 1 : 1 / (1 + Math.pow(d - 1, 1.2) * 0.45);    // 1, .69, .49, .38 ...
+      s[j] = d === 0 ? CFG.grow : 0.9 - (1 - fall) * 0.12;                  // .90 next door, ~.86 two away
+      // lean away from the hovered card; each card keeps its own amount of tilt
+      rot[j] = d === 0 ? 0 : Math.sign(j - i) * Math.min(CFG.tilt, Math.abs(rest[j].r) + 1.5) * (0.5 + 0.5 * fall);
+    }
+    // walk outwards and push each neighbour just far enough to clear the previous card
+    let edge = rest[i].cx + half(i, s[i], 0);
+    for (let j = i + 1; j < n; j++) {
+      x[j] = Math.max(0, edge + CFG.gap - (rest[j].cx - half(j, s[j], rot[j])));
+      edge = rest[j].cx + x[j] + half(j, s[j], rot[j]);
+    }
+    edge = rest[i].cx - half(i, s[i], 0);
+    for (let j = i - 1; j >= 0; j--) {
+      x[j] = Math.min(0, edge - CFG.gap - (rest[j].cx + half(j, s[j], rot[j])));
+      edge = rest[j].cx + x[j] - half(j, s[j], rot[j]);
+    }
+    cards.forEach((c, j) => {
+      c.classList.toggle('is-active', j === i);
+      c.style.setProperty('--x', x[j].toFixed(1) + 'px');
+      c.style.setProperty('--y', (j === i ? CFG.lift : rest[j].y * 0.35).toFixed(1) + 'px');  // drift toward the row's centre line
+      c.style.setProperty('--r', rot[j].toFixed(2) + 'deg');
+      c.style.setProperty('--s', s[j].toFixed(3));
+    });
+  }
+
+  function reset() {
+    cards.forEach((c) => {
+      c.classList.remove('is-active');
+      ['--x', '--y', '--r', '--s'].forEach((p) => c.style.removeProperty(p));
+    });
+  }
+
+  cards.forEach((c, i) => {
+    c.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') focus(i); });
+    c.addEventListener('focus', () => focus(i));
+  });
+  row.addEventListener('pointerleave', reset);
+  row.addEventListener('focusout', (e) => { if (!row.contains(e.relatedTarget)) reset(); });
+
+  measure();
+  addEventListener('resize', () => { measure(); reset(); });
+  document.fonts?.ready.then(measure);
+})();
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  A.loop(async () => {
+    await A.moveTo(0.5, 0.94, 400);
+    await A.wait(250);
+    await A.hoverEl('.push-card:nth-child(2)', 650, { dy: -20 });
+    await A.wait(1150);
+    await A.hoverEl('.push-card:nth-child(3)', 550, { dy: -20 });
+    await A.wait(1100);
+    await A.hoverEl('.push-card:nth-child(5)', 750, { dy: -20 });
+    await A.wait(1100);
+    await A.hoverEl('.push-card:nth-child(1)', 1100, { dy: -40 });
+    await A.wait(1100);
+    await A.moveTo(0.56, 0.95, 700);
+    await A.wait(1300);
+  });
+}
+</script>
+</body>
+</html>

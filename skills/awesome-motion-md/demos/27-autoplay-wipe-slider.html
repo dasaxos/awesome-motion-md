@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27 · Autoplay wipe slider · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+  body { min-height: 100vh; overflow-x: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; }
+  .wordmark { font-weight: 700; font-size: 20px; letter-spacing: -0.04em; }
+  .wordmark span { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+
+  /* ---------- effect: autoplay wipe slider ---------- */
+  .wipe { position: relative; margin: 0 24px 36px; height: calc(100vh - 104px); min-height: 460px; overflow: hidden;
+    color: #f6f3ee; background: var(--night); }
+  .wipe__slides { position: absolute; inset: 0; }
+  .wipe__slide { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
+  .wipe__slide img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+  .wipe__slide:not(:first-child) { visibility: hidden; }        /* until JS stacks them */
+  .is-ready .wipe__slide { visibility: visible; }
+  .wipe::after { content: ""; position: absolute; inset: 30% 0 0; pointer-events: none;
+    background: linear-gradient(rgba(8, 8, 10, 0), rgba(8, 8, 10, 0.25) 40%, rgba(8, 8, 10, 0.72)); }
+
+  .wipe__caption { position: absolute; left: 32px; right: 32px; bottom: 112px; z-index: 5; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .wipe__stack { display: grid; overflow: hidden; }
+  .wipe__stack > * { grid-area: 1 / 1; }
+  .wipe__stack > :not(:first-child) { visibility: hidden; }
+  .is-ready .wipe__stack > * { visibility: visible; }
+  .wipe__title { font-size: clamp(52px, 8.4vw, 124px); font-weight: 600; letter-spacing: -0.05em; line-height: 0.95; padding-bottom: 0.14em; margin-bottom: -0.08em; }
+  .wipe__meta { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; text-align: right; opacity: 0.85; }
+  .wipe__toggle { position: absolute; top: 20px; right: 20px; z-index: 6; border: 1px solid rgba(246, 243, 238, 0.5); background: rgba(8, 8, 10, 0.25);
+    color: inherit; border-radius: 99px; padding: 8px 14px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+    backdrop-filter: blur(6px); }
+
+  .wipe__nav { position: absolute; left: 32px; right: 32px; bottom: 28px; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .wipe__item { all: unset; cursor: pointer; display: block; padding-top: 14px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em;
+    opacity: 0.55; transition: opacity 0.3s; }
+  .wipe__item small { display: block; font-family: var(--font-mono); font-size: 11px; margin-bottom: 4px; opacity: 0.8; }
+  .wipe__item.is-active, .wipe__item:is(:hover, .is-hover, :focus-visible) { opacity: 1; }
+  .wipe__item:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+  .wipe__bar { display: block; height: 2px; background: rgba(246, 243, 238, 0.28); overflow: hidden; margin-bottom: 14px; }
+  .wipe__bar i { display: block; height: 100%; background: #f6f3ee; transform: scaleX(0); transform-origin: left; }
+
+  @media (max-width: 760px) {
+    .top { padding: 16px; } .top nav { display: none; }
+    .wipe { margin: 0 16px 16px; height: 78vh; }
+    .wipe__caption { left: 18px; right: 18px; bottom: 96px; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .wipe__meta { text-align: left; }
+    .wipe__nav { left: 18px; right: 18px; bottom: 20px; gap: 8px; }
+    .wipe__item span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark">Atelier <span>Vale</span></div>
+  <nav class="mono"><a href="#">Projects</a><a href="#">Practice</a><a href="#">Journal</a><a href="#">Contact</a></nav>
+</header>
+
+<section class="wipe" data-wipe aria-roledescription="carousel" aria-label="Featured projects">
+  <div class="wipe__slides">
+    <div class="wipe__slide"><img src="media/l02.jpg" alt="Harbour Baths, a round pool hall over the water" width="1400" height="875"></div>
+    <div class="wipe__slide"><img src="media/l05.jpg" alt="Kiln House, an arched brick house" width="1400" height="875"></div>
+    <div class="wipe__slide"><img src="media/l06.jpg" alt="Lantern Library, a ring-shaped reading room" width="1400" height="875"></div>
+    <div class="wipe__slide"><img src="media/l03.jpg" alt="Stone Terrace housing in warm limestone" width="1400" height="875"></div>
+  </div>
+
+  <button class="wipe__toggle" data-toggle>Pause</button>
+
+  <div class="wipe__caption" aria-live="polite">
+    <div class="wipe__stack wipe__title">
+      <span>Harbour Baths</span><span>Kiln House</span><span>Lantern Library</span><span>Stone Terrace</span>
+    </div>
+    <div class="wipe__stack wipe__meta">
+      <span>Public baths<br>Bergen · 2025</span><span>Private house<br>Gotland · 2024</span><span>Library<br>Aarhus · 2026</span><span>Housing<br>Porto · 2023</span>
+    </div>
+  </div>
+
+  <div class="wipe__nav">
+    <button class="wipe__item is-active"><span class="wipe__bar"><i></i></span><small>01</small><span>Harbour Baths</span></button>
+    <button class="wipe__item"><span class="wipe__bar"><i></i></span><small>02</small><span>Kiln House</span></button>
+    <button class="wipe__item"><span class="wipe__bar"><i></i></span><small>03</small><span>Lantern Library</span></button>
+    <button class="wipe__item"><span class="wipe__bar"><i></i></span><small>04</small><span>Stone Terrace</span></button>
+  </div>
+</section>
+
+<div class="demo-tag"><b>27</b> Autoplay wipe slider · awesome-motion-md</div>
+
+<script>
+/* Autoplay wipe: a progress bar fills, then the current slide is wiped off to uncover the next one underneath. */
+function initWipeSlider(root, opts = {}) {
+  const o = Object.assign({ hold: 5, wipe: 0.8, ease: 'power3.inOut' }, opts);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slides = [...root.querySelectorAll('.wipe__slide')];
+  const imgs = slides.map((s) => s.querySelector('img'));
+  const items = [...root.querySelectorAll('.wipe__item')];
+  const bars = items.map((b) => b.querySelector('.wipe__bar i'));
+  const stacks = [...root.querySelectorAll('.wipe__stack')].map((s) => [...s.children]);
+  const toggle = root.querySelector('[data-toggle]');
+  const n = slides.length;
+  const FULL = 'inset(0% 0% 0% 0%)', GONE = 'inset(0% 100% 0% 0%)';  // wiped off toward the left
+  let index = 0, countdown = null, wiping = null, paused = reduced, visible = true;
+
+  const layer = (top, under) => slides.forEach((s, i) => { s.style.zIndex = i === top ? 3 : i === under ? 2 : 1; });
+  gsap.set(slides, { clipPath: FULL });
+  stacks.forEach((spans) => spans.forEach((s, i) => gsap.set(s, { yPercent: i ? 110 : 0 })));
+  layer(0, 1);
+  root.classList.add('is-ready');
+
+  function startCountdown(i) {
+    if (countdown) countdown.kill();
+    gsap.set(bars[i], { transformOrigin: '0% 50%' });
+    countdown = gsap.fromTo(bars[i], { scaleX: 0 }, { scaleX: 1, duration: o.hold, ease: 'none',
+      onComplete: () => go((i + 1) % n) });
+    if (paused || !visible) countdown.pause();
+  }
+
+  function go(next) {
+    if (wiping) wiping.progress(1);                 // a click during a wipe finishes it first
+    if (next === index) return;
+    if (countdown) countdown.kill();
+    const cur = index; index = next;
+    items.forEach((b, i) => { b.classList.toggle('is-active', i === next); b.setAttribute('aria-current', i === next); });
+    layer(cur, next);                               // the next slide waits right underneath
+    gsap.set(slides[next], { clipPath: FULL });
+    const tl = gsap.timeline({ onComplete: () => {
+      gsap.set(slides[cur], { clipPath: FULL }); gsap.set(imgs[cur], { xPercent: 0 });
+      layer(next, (next + 1) % n); wiping = null; startCountdown(next);
+    } });
+    if (reduced) {
+      tl.set(slides[next], { zIndex: 4 }, 0).fromTo(slides[next], { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0); // plain cross-fade
+    } else {
+      tl.to(slides[cur], { clipPath: GONE, duration: o.wipe, ease: o.ease }, 0)
+        .to(imgs[cur], { xPercent: -8, duration: o.wipe, ease: o.ease }, 0);          // slight parallax as it leaves
+      gsap.fromTo(imgs[next], { scale: 1.12 }, { scale: 1, duration: o.wipe + 0.7, ease: 'expo.out' }); // settles after
+    }
+    tl.to(bars[cur], { scaleX: 0, transformOrigin: '100% 50%', duration: 0.5, ease: 'power2.inOut' }, 0);
+    stacks.forEach((spans) => {                     // caption rolls up through its mask
+      tl.to(spans[cur], { yPercent: -110, duration: reduced ? 0 : 0.5, ease: 'power3.in' }, 0)
+        .fromTo(spans[next], { yPercent: 110 }, { yPercent: 0, duration: reduced ? 0 : 0.7, ease: 'power3.out' }, reduced ? 0 : 0.4);
+    });
+    wiping = tl;
+  }
+
+  items.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  toggle.addEventListener('click', () => {
+    paused = !paused; toggle.textContent = paused ? 'Play' : 'Pause';
+    if (countdown) paused ? countdown.pause() : visible && countdown.resume();
+  });
+  if (reduced) toggle.textContent = 'Play';
+  new IntersectionObserver(([e]) => {               // don't run the clock off-screen
+    visible = e.isIntersecting;
+    if (countdown) visible && !paused ? countdown.resume() : countdown.pause();
+  }).observe(root);
+  startCountdown(0);
+  return { go, get index() { return index; }, restart() { if (wiping) wiping.progress(1); startCountdown(index); } };
+}
+
+const wipe = initWipeSlider(document.querySelector('[data-wipe]'), Autoplay.enabled ? { hold: 1.7 } : {});
+
+/* autoplay showcase: two automatic wipes, then a click back to the first project */
+let firstLoop = true;
+Autoplay.loop(async () => {
+  await Autoplay.moveTo(0.62, 0.42, 900);
+  await Autoplay.wait(4000);                      // 01 -> 02 -> 03 on the timer
+  await Autoplay.hoverEl('.wipe__item:nth-child(1)', 900, { dy: 6 });
+  await Autoplay.click();                         // 03 -> 01 by click
+  await Autoplay.wait(900);
+}, { reset: async () => { if (firstLoop) { firstLoop = false; wipe.restart(); } } });
+</script>
+</body>
+</html>

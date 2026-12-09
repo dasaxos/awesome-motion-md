@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22 · Drag strip with inertia · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Draggable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/InertiaPlugin.min.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  body { overflow-x: hidden; }
+  .page { min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0.4s var(--ease-in-out); }
+  .page:has(.is-pressed) { background: var(--paper-2); }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 4px 40px 0; transition: opacity 0.4s var(--ease-in-out); }
+  .head h1 { margin: 0; font-size: clamp(30px, 3.6vw, 50px); }
+  .head h1 i { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
+  .page:has(.is-pressed) .head { opacity: 0.2; }
+  .info { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 20px; padding: 26px 40px 56px; }
+  .info .count b { color: var(--ink); font-weight: 600; }
+  .info .now { text-align: center; min-width: 0; }
+  .info .now strong { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
+  .info .now span { display: block; margin-top: 6px; }
+  .info .hint { justify-self: end; }
+  .ticks { display: flex; gap: 5px; justify-content: center; margin-top: 14px; }
+  .ticks i { width: 14px; height: 2px; background: var(--line); transition: background 0.3s, width 0.4s var(--ease-out); }
+  .ticks i.on { width: 28px; background: var(--accent); }
+
+  /* ---------- effect: drag strip with inertia ---------- */
+  .ds { --w: min(35vh, 58vw, 336px); --h: calc(var(--w) * 1.25); flex: 1; display: grid; align-content: center; }
+  .ds-strip {
+    position: relative; height: calc(var(--h) * 1.36); overflow: hidden; overflow: clip;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+  }
+  .ds-strip.is-pressed { cursor: grabbing; }
+  .ds-card {
+    position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h);
+    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    border-radius: 6px; overflow: hidden; background: var(--paper-2); color: #fff; text-decoration: none;
+    will-change: transform; box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.5);
+  }
+  .ds-card img { width: 124%; max-width: none; height: 100%; margin-left: -12%; object-fit: cover;
+    pointer-events: none; -webkit-user-drag: none; will-change: transform; }
+  .ds-card__no { position: absolute; left: 12px; top: 11px; font: 600 11px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+  .ds-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  html:not(.js) .ds-strip { display: flex; gap: 16px; height: auto; padding: 20px 40px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  html:not(.js) .ds-card { position: relative; left: auto; top: auto; margin: 0; flex: 0 0 auto; scroll-snap-align: center; }
+
+  @media (max-width: 760px) {
+    .top { padding: 20px; } .top nav a:not(:last-child) { display: none; }
+    .head { flex-direction: column; gap: 8px; padding: 0 20px; }
+    .info { grid-template-columns: 1fr auto; padding: 0 20px 56px; }
+    .info .now { text-align: left; grid-row: 1; grid-column: 1 / -1; }
+    .info .hint { display: none; }
+    .ticks { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">Tidewater <i>Press</i></div>
+    <nav class="mono"><a href="#">Issues</a><a href="#">Shop</a><a href="#">About</a></nav>
+  </header>
+  <div class="head">
+    <h1 class="display">Every cover, <i>one throw</i> away.</h1>
+    <p class="mono muted">Spring 2023 — Winter 2025</p>
+  </div>
+
+  <section class="ds" aria-label="Back issues">
+    <div class="ds-strip">
+      <a class="ds-card" href="#issue-01" data-title="Salt Flat" data-season="Spring 2023"><img src="media/p01.jpg" alt=""><span class="ds-card__no">No. 01</span></a>
+      <a class="ds-card" href="#issue-02" data-title="Low Tide" data-season="Summer 2023"><img src="media/p02.jpg" alt=""><span class="ds-card__no">No. 02</span></a>
+      <a class="ds-card" href="#issue-03" data-title="Ember" data-season="Autumn 2023"><img src="media/p03.jpg" alt=""><span class="ds-card__no">No. 03</span></a>
+      <a class="ds-card" href="#issue-04" data-title="First Frost" data-season="Winter 2023"><img src="media/p04.jpg" alt=""><span class="ds-card__no">No. 04</span></a>
+      <a class="ds-card" href="#issue-05" data-title="Glasshouse" data-season="Spring 2024"><img src="media/p05.jpg" alt=""><span class="ds-card__no">No. 05</span></a>
+      <a class="ds-card" href="#issue-06" data-title="Night Swim" data-season="Summer 2024"><img src="media/p06.jpg" alt=""><span class="ds-card__no">No. 06</span></a>
+      <a class="ds-card" href="#issue-07" data-title="Dry Season" data-season="Autumn 2024"><img src="media/p07.jpg" alt=""><span class="ds-card__no">No. 07</span></a>
+      <a class="ds-card" href="#issue-08" data-title="Cold Light" data-season="Winter 2024"><img src="media/p08.jpg" alt=""><span class="ds-card__no">No. 08</span></a>
+      <a class="ds-card" href="#issue-09" data-title="Coastline" data-season="Spring 2025"><img src="media/p09.jpg" alt=""><span class="ds-card__no">No. 09</span></a>
+      <a class="ds-card" href="#issue-10" data-title="Hinterland" data-season="Summer 2025"><img src="media/p10.jpg" alt=""><span class="ds-card__no">No. 10</span></a>
+      <a class="ds-card" href="#issue-11" data-title="Harbour" data-season="Autumn 2025"><img src="media/p11.jpg" alt=""><span class="ds-card__no">No. 11</span></a>
+      <a class="ds-card" href="#issue-12" data-title="Field Notes" data-season="Winter 2025"><img src="media/p12.jpg" alt=""><span class="ds-card__no">No. 12</span></a>
+    </div>
+  </section>
+
+  <div class="info">
+    <span class="count mono muted"><b>01</b> / 12</span>
+    <div class="now" aria-live="polite"><strong>Salt Flat</strong><span class="mono muted">Spring 2023</span></div>
+    <span class="hint mono muted">Drag, throw or use ← →</span>
+  </div>
+</div>
+<div class="demo-tag"><b>22</b> Drag strip with inertia · awesome-motion-md</div>
+
+<script>
+document.documentElement.classList.add('js');
+
+/* ---------- effect: drag strip with inertia ---------- */
+gsap.registerPlugin(Draggable, InertiaPlugin);
+const DragStrip = (() => {
+  const strip = document.querySelector('.ds-strip');
+  const cards = [...strip.querySelectorAll('.ds-card')];
+  const imgs = cards.map((c) => c.querySelector('img'));
+  const N = cards.length;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CFG = {
+    gap: 28,            // px between cards when spread
+    activeScale: 1.3,   // resting centre card
+    sideScale: 0.88,    // resting neighbours
+    tuck: 0.3,          // neighbours slide this many pitches in behind the centre card at rest
+    velShrink: 0.16,    // cards shrink up to 16% at full speed
+    velMax: 3200,       // px/s that counts as full speed
+    parallax: 9,        // % the image drifts inside its card (neighbours only; keep below the 12% overhang)
+  };
+  const proxy = document.createElement('div');   // Draggable moves this; we read its x
+  const st = { open: 0 };                         // 0 = resting (tucked), 1 = pressed (spread)
+  let pitch = 1, lastX = 0, vel = 0, active = -1, target = 0, seeking = false, moved = false, running = false, wheelTimer;
+  const onChange = [];
+
+  const getX = () => gsap.getProperty(proxy, 'x');
+  const nearest = (x) => Math.round(x / pitch) * pitch;
+
+  function render() {
+    const x = getX(), half = (pitch * N) / 2, rest = 1 - st.open;
+    const speed = reduceMotion ? 0 : Math.min(1, Math.abs(vel) / CFG.velMax);
+    cards.forEach((card, i) => {
+      const pos = gsap.utils.wrap(-half, half, i * pitch + x);   // endless loop
+      const d = pos / pitch, near = Math.min(1, Math.abs(d));
+      let s = 1 + rest * ((CFG.activeScale - 1) * (1 - near) - (1 - CFG.sideScale) * near);
+      s *= 1 - CFG.velShrink * speed;
+      const tx = pos - Math.sign(d) * near * CFG.tuck * pitch * rest;
+      card.style.transform = `translate3d(${tx.toFixed(1)}px,0,0) scale(${s.toFixed(4)})`;
+      card.style.zIndex = 100 - Math.round(Math.abs(d) * 10);
+      imgs[i].style.transform = `translate3d(${(-gsap.utils.clamp(-1, 1, d) * CFG.parallax).toFixed(2)}%,0,0)`;
+    });
+    const idx = gsap.utils.wrap(0, N, Math.round(-x / pitch));
+    if (idx !== active) { active = idx; onChange.forEach((fn) => fn(idx, cards[idx])); }
+  }
+
+  // render every frame while anything moves, then sleep
+  const busy = () => drag.isPressed || drag.isThrowing || gsap.isTweening(proxy) || gsap.isTweening(st);
+  function tick(time, dt) {
+    const x = getX();
+    vel += ((x - lastX) / Math.max(dt, 1) * 1000 - vel) * 0.25;
+    lastX = x;
+    render();
+    if (!busy() && Math.abs(vel) < 2) { vel = 0; render(); gsap.ticker.remove(tick); running = false; }
+  }
+  function wake() { if (!running) { running = true; lastX = getX(); gsap.ticker.add(tick); } }
+
+  function spread(open) {
+    strip.classList.toggle('is-pressed', !!open);
+    if (reduceMotion) return;
+    gsap.to(st, { open, duration: open ? 0.4 : 0.6, ease: 'expo.inOut', overwrite: true, onUpdate: wake });
+  }
+  function goTo(i, duration = 0.75) {
+    target = gsap.utils.wrap(0, N, i); seeking = true;
+    const base = -target * pitch, loop = pitch * N;
+    const x = base + Math.round((getX() - base) / loop) * loop;   // shortest way round
+    gsap.to(proxy, { x, duration: reduceMotion ? 0 : duration, ease: 'expo.inOut', overwrite: true,
+      onUpdate: wake, onComplete: () => { seeking = false; drag.update(); wake(); } });
+  }
+  const current = () => (seeking ? target : active);   // so fast key presses add up
+  const step = (dir) => goTo(current() + dir);
+
+  const drag = Draggable.create(proxy, {
+    type: 'x', trigger: strip, dragClickables: true, inertia: !reduceMotion,
+    snap: nearest, maxDuration: 1.4, minDuration: 0.4, overshootTolerance: 0,
+    onPress() { gsap.killTweensOf(proxy); seeking = moved = false; spread(1); wake(); },
+    onDragStart() { moved = true; },
+    onDrag: wake,
+    onThrowUpdate: wake,
+    onRelease() {
+      if (reduceMotion) gsap.set(proxy, { x: nearest(getX()) });
+      if (!this.isThrowing) { spread(0); drag.update(); }
+      wake();
+    },
+    onThrowComplete() { spread(0); },
+  })[0];
+
+  // a plain click on a side card brings it to the centre; the centre card follows its link
+  strip.addEventListener('click', (e) => {
+    const card = e.target.closest('.ds-card');
+    if (!card) return;
+    if (moved) { e.preventDefault(); return; }
+    const i = cards.indexOf(card);
+    if (i !== active) { e.preventDefault(); goTo(i); }
+  }, true);
+
+  // keyboard: Tab moves through cards, arrows step
+  cards.forEach((card, i) => card.addEventListener('focus', () => { if (!drag.isPressed) goTo(i); }));
+  strip.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    cards[gsap.utils.wrap(0, N, current() + (e.key === 'ArrowRight' ? 1 : -1))].focus({ preventScroll: true });
+  });
+
+  // horizontal trackpad swipes
+  strip.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    gsap.killTweensOf(proxy); seeking = false;
+    gsap.set(proxy, { x: getX() - e.deltaX });
+    wake();
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => goTo(Math.round(-getX() / pitch)), 140);
+  }, { passive: false });
+
+  function measure() {
+    const i = Math.max(active, 0);
+    pitch = cards[0].offsetWidth + CFG.gap;
+    gsap.set(proxy, { x: -i * pitch });
+    drag.update();
+    render();
+  }
+  measure();
+  addEventListener('resize', measure);
+
+  return { goTo, step, onChange, reset() { gsap.killTweensOf([proxy, st]); st.open = 0; strip.classList.remove('is-pressed'); vel = 0; gsap.set(proxy, { x: 0 }); drag.update(); render(); } };
+})();
+
+/* ---------- page dressing: caption and ticks follow the centre card ---------- */
+(() => {
+  const count = document.querySelector('.count b'), now = document.querySelector('.now');
+  const ticks = document.createElement('div'); ticks.className = 'ticks'; ticks.setAttribute('aria-hidden', 'true');
+  ticks.innerHTML = '<i></i>'.repeat(12); now.append(ticks);
+  const roll = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : [{ opacity: 0, transform: 'translateY(40%)' }, { opacity: 1, transform: 'none' }];
+  let first = true;
+  const show = (i, card) => {
+    count.textContent = String(i + 1).padStart(2, '0');
+    now.querySelector('strong').textContent = card.dataset.title;
+    now.querySelector('span').textContent = card.dataset.season;
+    [...ticks.children].forEach((t, k) => t.classList.toggle('on', k === i));
+    if (roll && !first) now.querySelector('strong').animate(roll, { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    first = false;
+  };
+  DragStrip.onChange.push(show);
+  show(0, document.querySelector('.ds-card'));
+})();
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  A.loop(async () => {
+    const r = document.querySelector('.ds-strip').getBoundingClientRect(), y = r.top + r.height / 2;
+    await A.moveTo(820, y, 350);
+    await A.wait(150);
+    await A.drag([[680, y + 4], [460, y + 8], [300, y + 6]], 340);          // quick throw to the left
+    await A.wait(2100);
+    await A.moveTo(470, y - 10, 350);
+    await A.down(); await A.wait(250);
+    await A.path([[560, y - 6], [700, y], [760, y + 2]], 1300);            // slow scrub back
+    await A.wait(300); await A.up();
+    await A.wait(1300);
+    const mid = (c) => { const b = c.getBoundingClientRect(); return b.left + b.width / 2; };
+    const right = [...document.querySelectorAll('.ds-card')].filter((c) => mid(c) > innerWidth / 2 + 100 && mid(c) < innerWidth - 80)
+      .sort((a, b) => mid(a) - mid(b))[0];
+    await A.hoverEl(right, 600); await A.wait(150); await A.click();       // click a side card
+    await A.wait(1500);
+  }, { reset: async () => { DragStrip.reset(); await A.wait(250); } });
+}
+</script>
+</body>
+</html>

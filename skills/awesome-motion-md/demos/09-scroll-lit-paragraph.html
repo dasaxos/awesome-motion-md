@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Scroll-lit paragraph · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- page dressing ---------- */
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 5vw; mix-blend-mode: difference; color: #fff; }
+  .nav b { font-weight: 600; letter-spacing: -0.02em; font-size: 17px; }
+  .hero { min-height: 62vh; padding: 18vh 5vw 6vh; display: grid; align-content: end; gap: 22px; }
+  .hero h1 { margin: 0; font-size: clamp(56px, 10vw, 150px); }
+  .hero h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .hero-row { display: flex; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); padding-top: 14px; }
+
+  .statement { background: var(--night); color: var(--paper); padding: 13vh 5vw 26vh; position: relative; }
+  .statement .label { display: flex; justify-content: space-between; color: rgba(241, 238, 232, 0.5); margin-bottom: 7vh; }
+
+  .facts { padding: 14vh 5vw 18vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+  .facts figure { margin: 0; }
+  .facts img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+  .facts figcaption { display: flex; justify-content: space-between; margin-top: 12px; }
+
+  /* ---------- the effect ---------- */
+  .scroll-lit {
+    --lit-dim: 0.16;                 /* resting opacity of words that are not lit yet */
+    margin: 0; max-width: 1180px;
+    font-size: clamp(30px, 4.4vw, 72px); font-weight: 500; line-height: 1.06; letter-spacing: -0.035em;
+  }
+  .scroll-lit em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--accent); }
+  .lit-word { will-change: opacity; }
+
+  /* stair-stepped lines (casa-momo rhythm); natural wrapping on small screens */
+  .scroll-lit .ln { display: block; white-space: nowrap; }
+  .scroll-lit .s1 { padding-left: 1.4em; }
+  .scroll-lit .s2 { padding-left: 2.8em; }
+  @media (max-width: 760px) {
+    .scroll-lit .ln { display: inline; white-space: normal; padding-left: 0; }
+    .facts { grid-template-columns: 1fr; gap: 40px; }
+    .hero-row span:last-child { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="nav"><b>Halden Coffee</b><span class="mono">Roastery · Harbour Road 14</span></header>
+
+  <section class="hero">
+    <span class="mono muted">Small-batch roastery, est. 2014</span>
+    <h1 class="display">Slow coffee<br>from the <em>harbour.</em></h1>
+    <div class="hero-row mono muted"><span>Scroll to read</span><span>Roasting Tue + Fri</span></div>
+  </section>
+
+  <section class="statement">
+    <div class="label mono"><span>( Our approach )</span><span>01 / 03</span></div>
+    <p class="scroll-lit" data-scroll-lit>
+      <span class="ln">We roast twice a week</span>
+      <span class="ln s1">in an old boathouse on Harbour Road.</span>
+      <span class="ln s2">Small batches, long cooling,</span>
+      <span class="ln s1">no shortcuts. Every bag leaves</span>
+      <span class="ln">with the day it was roasted and</span>
+      <span class="ln s2">the name of whoever <em>tasted it last.</em></span>
+    </p>
+  </section>
+
+  <section class="facts">
+    <figure><img src="media/p01.jpg" alt="" loading="lazy"><figcaption class="mono"><span>Harbour blend</span><span class="muted">Brazil · Ethiopia</span></figcaption></figure>
+    <figure><img src="media/p04.jpg" alt="" loading="lazy"><figcaption class="mono"><span>Boathouse no. 2</span><span class="muted">Single origin</span></figcaption></figure>
+    <figure><img src="media/p16.jpg" alt="" loading="lazy"><figcaption class="mono"><span>Low tide decaf</span><span class="muted">Colombia</span></figcaption></figure>
+  </section>
+
+  <div class="demo-tag"><b>09</b> Scroll-lit paragraph · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Smooth scroll (standard Lenis + ScrollTrigger hookup)
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+
+  const litTriggers = [];
+
+  function initScrollLit(para) {
+    const dim = parseFloat(getComputedStyle(para).getPropertyValue('--lit-dim')) || 0.16;
+    const split = SplitText.create(para, { type: 'words', wordsClass: 'lit-word' });
+    if (reduceMotion) return;                        // words stay fully lit
+    const tween = gsap.fromTo(split.words, { opacity: dim }, {
+      opacity: 1,
+      ease: 'none',
+      duration: 0.5,                                 // ~5 words fade at once: a soft front, not a hard edge
+      stagger: 0.1,
+      scrollTrigger: { trigger: para, start: 'top 85%', end: 'bottom 60%', scrub: true },
+    });
+    litTriggers.push(tween.scrollTrigger);
+  }
+
+  document.fonts.ready.then(() => {
+    document.querySelectorAll('[data-scroll-lit]').forEach(initScrollLit);
+    ScrollTrigger.refresh();
+    if (Autoplay.enabled) runShowcase();
+  });
+
+  // ---------- autoplay showcase (README GIF) ----------
+  function runShowcase() {
+    Autoplay.cursor(false);
+    const st = litTriggers[0];
+    // ease-out-sine: the page starts moving at once, so words light within the first second
+    const glide = (y, ms) => new Promise((r) => lenis.scrollTo(y, { duration: ms / 1000, easing: (t) => Math.sin((t * Math.PI) / 2), force: true, onComplete: r }));
+    Autoplay.loop(async () => {
+      await Autoplay.wait(250);
+      await glide(st ? st.end : 1200, 6000);
+      await Autoplay.wait(1100);
+      await Autoplay.scrollTo(0, 1500);
+      await Autoplay.wait(250);
+    }, { reset: async () => { lenis.scrollTo(0, { immediate: true, force: true }); await Autoplay.wait(80); } });
+  }
+</script>
+</body>
+</html>

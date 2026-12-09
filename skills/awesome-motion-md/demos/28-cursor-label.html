@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28 · Cursor with a label · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+  body { min-height: 100vh; overflow-x: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; }
+  .wordmark { font-weight: 700; letter-spacing: -0.04em; font-size: 20px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+
+  .work { padding: 26px 40px 56px; }
+  .work__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 34px; }
+  .work__head h1 { font-size: clamp(56px, 8vw, 112px); margin: 0; }
+  .work__head h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .work__side { max-width: 300px; padding-bottom: 10px; }
+  .work__side p { margin: 0 0 14px; color: #3b3935; font-size: 15px; }
+  .work__side a { font-weight: 500; text-underline-offset: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tile { display: block; text-decoration: none; }
+  .tile__media { aspect-ratio: 10 / 9; overflow: hidden; background: var(--paper-2); }
+  .tile__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+  .tile:is(:hover, .is-hover, :focus-visible) .tile__media img { transform: scale(1.04); }
+  .tile:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 4px; }
+  .tile__cap { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .tile__cap span:last-child { color: var(--muted); font-weight: 400; }
+
+  /* ---------- effect: cursor with a label ---------- */
+  .cursor { position: fixed; left: 0; top: 0; z-index: 9000; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  .cursor.is-on { opacity: 1; }
+  .cursor__ball {
+    --size: 104px;
+    position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2); width: var(--size); height: var(--size);
+    border-radius: 50%; background: var(--cursor-bg, #111); color: var(--cursor-fg, #f1eee8);
+    display: grid; place-items: center; text-align: center;
+    transform: scale(0.1);                       /* a 10 px dot at rest */
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, box-shadow 0.3s;
+  }
+  .cursor__text { font: 600 13px/1.1 var(--font-sans); letter-spacing: -0.01em; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .cursor__text svg { display: none; }
+  .cursor.is-label .cursor__ball { transform: scale(1); }
+  .cursor.is-label .cursor__text { opacity: 1; transform: none; transition-delay: 0.08s; }
+  .cursor.is-play { --cursor-bg: var(--accent); --cursor-fg: #111; }
+  .cursor.is-play .cursor__ball { transform: scale(1.18); }
+  .cursor.is-play .cursor__text svg { display: block; }
+  .cursor.is-link .cursor__ball { transform: scale(0.46); background: transparent; box-shadow: inset 0 0 0 3px var(--cursor-bg, #111); }
+  .cursor.is-down .cursor__ball { transform: scale(0.08); }
+  .cursor.is-label.is-down .cursor__ball { transform: scale(0.9); }
+  @media (hover: hover) and (pointer: fine) {
+    .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
+  }
+
+  @media (max-width: 760px) {
+    .top { padding: 18px 16px; } .top nav { display: none; }
+    .work { padding: 16px 16px 60px; }
+    .work__head { flex-direction: column; align-items: flex-start; }
+    .tiles { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="#">North Office</a>
+  <nav class="mono"><a href="#">Work</a><a href="#">Studio</a><a href="#">Journal</a><a href="#">Contact</a></nav>
+</header>
+
+<main class="work">
+  <div class="work__head">
+    <h1 class="display">Selected <em>work</em></h1>
+    <div class="work__side">
+      <p>Identities, websites and films for people who make physical things. 2024 to 2026.</p>
+      <a href="#">All projects (18)</a>
+    </div>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="#halden" data-cursor="View case">
+      <div class="tile__media"><img src="media/l04.jpg" alt="" width="1400" height="875"></div>
+      <div class="tile__cap"><span>Halden Coffee</span><span>Identity, packaging</span></div>
+    </a>
+    <a class="tile" href="#vale" data-cursor="View case">
+      <div class="tile__media"><img src="media/l07.jpg" alt="" width="1400" height="875"></div>
+      <div class="tile__cap"><span>Atelier Vale</span><span>Website</span></div>
+    </a>
+    <a class="tile" href="#mono" data-cursor="Play" data-cursor-kind="play">
+      <div class="tile__media"><img src="media/l06.jpg" alt="" width="1400" height="875"></div>
+      <div class="tile__cap"><span>Mono Runner</span><span>Launch film · 0:45</span></div>
+    </a>
+  </div>
+</main>
+
+<div class="cursor" aria-hidden="true">
+  <div class="cursor__ball"><span class="cursor__text"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1.5v15L15 9z" fill="currentColor"/></svg><span></span></span></div>
+</div>
+
+<div class="demo-tag"><b>28</b> Cursor with a label · awesome-motion-md</div>
+
+<script>
+/* Cursor label: a lerped dot that grows into a labelled disc over [data-cursor] targets. */
+function initCursorLabel(opts = {}) {
+  const o = Object.assign({ lag: 0.35 }, opts);
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!fine) return null;                                       // touch: keep the native behaviour
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.querySelector('.cursor');
+  const text = el.querySelector('.cursor__text span');
+  const lag = reduced ? 0.05 : o.lag;
+  const xTo = gsap.quickTo(el, 'x', { duration: lag, ease: 'power3.out' });
+  const yTo = gsap.quickTo(el, 'y', { duration: lag, ease: 'power3.out' });
+  let current = null, first = true;
+  document.documentElement.classList.add('has-cursor');
+
+  function setTarget(t) {
+    if (t === current) return;
+    current = t;
+    const label = t && t.dataset.cursor;
+    el.classList.toggle('is-label', !!label);
+    el.classList.toggle('is-play', !!label && t.dataset.cursorKind === 'play');
+    el.classList.toggle('is-link', !!t && !label);
+    if (label) text.textContent = label;
+  }
+
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (first) { gsap.set(el, { x: e.clientX, y: e.clientY }); first = false; }  // no fly-in from 0,0
+    xTo(e.clientX); yTo(e.clientY);
+    el.classList.add('is-on');
+    setTarget(e.target.closest('[data-cursor], a, button'));
+  }, { passive: true });
+  addEventListener('pointerdown', () => el.classList.add('is-down'));
+  addEventListener('pointerup', () => el.classList.remove('is-down'));
+  document.documentElement.addEventListener('pointerleave', () => { el.classList.remove('is-on'); setTarget(null); });
+  addEventListener('blur', () => el.classList.remove('is-on'));
+  return { el, setTarget };
+}
+
+const cursor = initCursorLabel();
+
+/* autoplay: smooth path through points. Same idea as Autoplay.path, but time-based over short moveTo
+   steps, so a first frame stamped before performance.now() can't break it. */
+const AP = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointermove', (e) => { AP.x = e.clientX; AP.y = e.clientY; }, true);
+async function glide(points, ms) {
+  if (!Autoplay.enabled) return;
+  const P = [[AP.x, AP.y], ...points.map(([x, y]) => [x <= 1 ? x * innerWidth : x, y <= 1 ? y * innerHeight : y])];
+  const n = P.length - 1, t0 = performance.now();
+  for (let t = 0; t < 1; t = Math.min(1, (performance.now() - t0) / ms)) {
+    const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
+    const cr = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u);
+    await Autoplay.moveTo(Math.max(2, cr(0)), Math.max(2, cr(1)), 16, 'linear');
+  }
+  await Autoplay.moveTo(Math.max(2, P[n][0]), Math.max(2, P[n][1]), 16, 'linear');
+}
+
+/* autoplay showcase: dot -> View over the cards -> Play over the film -> link -> dot */
+Autoplay.loop(async () => {
+  Autoplay.cursor(false);                                       // our own cursor is the visual here
+  await Autoplay.moveTo(0.36, 0.24, 700);
+  await glide([[0.2, 0.62], [0.16, 0.74], [0.26, 0.7]], 1400);        // into card 1: grows to "View case"
+  await glide([[0.42, 0.66], [0.55, 0.72]], 1100);                    // glides to card 2, label stays
+  await glide([[0.72, 0.64], [0.84, 0.7], [0.8, 0.62]], 1300);        // film: orange "Play"
+  await Autoplay.click();
+  await Autoplay.wait(300);
+  await Autoplay.hoverEl('.work__side a', 1000);                              // link: hollow ring
+  await Autoplay.wait(600);
+  await Autoplay.moveTo(0.56, 0.2, 700);                                      // back to a dot
+  await Autoplay.wait(500);
+}, { reset: async () => { await Autoplay.moveTo(0.56, 0.2, 300, 'linear'); } });  // a no-op after the first loop
+</script>
+</body>
+</html>

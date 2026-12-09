@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 Scramble decode · awesome-motion-md</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- effect: scramble decode ---------- */
+  .scr { position: relative; }
+  .scr-ghost { color: transparent; }                         /* the real text: keeps layout, stays readable to assistive tech */
+  .scr-live { position: absolute; left: 0; top: 0; right: 0; white-space: pre-wrap; }
+  .scr-live .noise { color: var(--scr-noise, #ff5b1f); }     /* unresolved glyphs in the accent colour */
+
+  /* ---------- page dressing ---------- */
+  body { background: var(--night); color: var(--paper); }
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 4vw; }
+  .nav b { font-family: var(--font-mono); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+  .nav nav { display: flex; gap: 26px; }
+  .nav a { text-decoration: none; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .hero { padding: 4vh 4vw 5vh; display: grid; grid-template-columns: 1fr 300px; gap: 4vw; align-items: end; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: rgba(241,238,232,.55); margin: 0 0 22px; }
+  .hero h1 { font-size: clamp(30px, 3.9vw, 62px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; margin: 0; max-width: 20ch; }
+  .hero-sub { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; text-transform: uppercase; letter-spacing: .02em; color: rgba(241,238,232,.62); margin: 0; text-align: justify; }
+  .rows { margin: 0 4vw; }
+  .rows-head { display: flex; justify-content: space-between; margin: 0; padding: 0 12px 12px; border-bottom: 1px solid rgba(241,238,232,.16); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: rgba(241,238,232,.45); }
+  .row {
+    display: grid; grid-template-columns: 60px 1fr 220px 200px 60px; align-items: center; gap: 2vw;
+    height: clamp(64px, 10.6vh, 86px); padding: 0 12px; border-bottom: 1px solid rgba(241,238,232,.16);
+    text-decoration: none; transition: background .3s var(--ease-out);
+  }
+  .row:is(:hover, .is-hover, :focus-visible) { background: var(--night-2); outline: none; }
+  .row .meta { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: rgba(241,238,232,.62); }
+  .row .idx { transition: color .3s; }
+  .row:is(:hover, .is-hover, :focus-visible) .idx { color: var(--accent); }
+  .row-title { font-size: clamp(28px, 3.6vw, 54px); line-height: 1; white-space: nowrap; }
+  .t-mono { font-family: var(--font-mono); font-weight: 600; letter-spacing: -0.04em; }
+  .t-serif { font-family: var(--font-serif); letter-spacing: -0.02em; }
+  .t-sans { font-weight: 700; letter-spacing: -0.05em; text-transform: uppercase; }
+  .t-italic { font-family: var(--font-serif); font-style: italic; letter-spacing: -0.02em; }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-sub { text-align: left; }
+    .row { grid-template-columns: 34px 1fr 50px; height: 76px; }
+    .row .meta.hide-sm { display: none; }
+    .nav nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <b>LATTICE/</b>
+  <nav><a href="#work" data-scramble="hover">Work</a><a href="#work" data-scramble="hover">Studio</a><a href="#work" data-scramble="hover">Contact</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow" data-scramble="load">Software studio · Rotterdam · Est. 2018</p>
+      <h1 data-scramble="load">We write software for machines that measure things: telescopes, tide gauges and seed banks.</h1>
+    </div>
+    <p class="hero-sub" data-scramble="load">Twelve engineers. We work slowly, test everything twice and still answer our email.</p>
+  </section>
+
+  <section class="rows" id="work">
+    <p class="rows-head"><span data-scramble="hover">Selected work (04)</span><span>Hover a row</span></p>
+    <a class="row" href="#work"><span class="meta idx">01</span><span class="row-title t-mono" data-scramble="title">Tidewatch</span><span class="meta hide-sm" data-scramble="label">Port of Velde</span><span class="meta hide-sm" data-scramble="label">Sensor firmware</span><span class="meta" data-scramble="label">2026</span></a>
+    <a class="row" href="#work"><span class="meta idx">02</span><span class="row-title t-serif" data-scramble="title">Seedvault</span><span class="meta hide-sm" data-scramble="label">Nordbank Seed Trust</span><span class="meta hide-sm" data-scramble="label">Inventory system</span><span class="meta" data-scramble="label">2025</span></a>
+    <a class="row" href="#work"><span class="meta idx">03</span><span class="row-title t-sans" data-scramble="title">Array 9</span><span class="meta hide-sm" data-scramble="label">Kessler Observatory</span><span class="meta hide-sm" data-scramble="label">Telescope control</span><span class="meta" data-scramble="label">2024</span></a>
+    <a class="row" href="#work"><span class="meta idx">04</span><span class="row-title t-italic" data-scramble="title">Quiet Grid</span><span class="meta hide-sm" data-scramble="label">Hale Energy</span><span class="meta hide-sm" data-scramble="label">Load forecasting</span><span class="meta" data-scramble="label">2023</span></a>
+  </section>
+</main>
+<div class="demo-tag"><b>08</b> Scramble decode · awesome-motion-md</div>
+
+<script src="_shared/autoplay.js"></script>
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(hover: none)').matches;
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}[]<>/\\|~#@$%&*+=?!';
+const randomGlyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
+
+// Wrap the text: a transparent ghost keeps the layout and the accessible text, a live layer shows the noise.
+function prepare(el) {
+  if (el._scr) return el._scr;
+  const text = el.textContent;
+  el.innerHTML = '';
+  const ghost = Object.assign(document.createElement('span'), { className: 'scr-ghost', textContent: text });
+  const live = Object.assign(document.createElement('span'), { className: 'scr-live' });
+  live.setAttribute('aria-hidden', 'true');
+  el.classList.add('scr');
+  if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';   // links and spans need a box
+  el.append(ghost, live);
+  return (el._scr = { text, live, raf: 0 });
+}
+
+/* mode 'type':       resolved text, then a short tail of noise (like a cursor typing it in)
+   mode 'rescramble': resolved text, then noise for every remaining character (same length) */
+function scramble(el, { mode = 'rescramble', perChar = 60, min = 350, max = 1800, tail = 2, swapEvery = 30 } = {}) {
+  const s = prepare(el);
+  cancelAnimationFrame(s.raf);
+  const { text, live } = s;
+  if (reduce) { live.textContent = text; return; }
+  const duration = Math.min(max, Math.max(min, text.length * perChar));
+  const start = performance.now();
+  let noise = '', lastSwap = 0;
+  const escape = (str) => str.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function frame(now) {
+    const p = Math.min(1, (now - start) / duration);
+    const done = Math.floor(p * text.length);
+    const rest = mode === 'type' ? Math.min(tail, text.length - done) : text.length - done;
+    if (now - lastSwap > swapEvery) {          // new glyphs every ~30 ms, not every frame
+      lastSwap = now;
+      noise = [...text.slice(done, done + rest)].map((c) => (c === ' ' ? ' ' : randomGlyph())).join('');
+    }
+    live.innerHTML = escape(text.slice(0, done)) + `<span class="noise">${escape(noise.slice(0, rest))}</span>`;
+    if (p < 1) s.raf = requestAnimationFrame(frame);
+    else live.textContent = text;
+  }
+  s.raf = requestAnimationFrame(frame);
+}
+function clear(el) { const s = prepare(el); cancelAnimationFrame(s.raf); s.live.textContent = ''; }
+function show(el) { const s = prepare(el); cancelAnimationFrame(s.raf); s.live.textContent = s.text; }
+
+/* ---- wiring ---- */
+const loadEls = [...document.querySelectorAll('[data-scramble="load"]')];
+function decodeHero() {
+  loadEls.forEach((el) => scramble(el, { mode: 'type', perChar: 18, tail: 5, max: 2200 }));
+}
+
+document.querySelectorAll('[data-scramble="hover"]').forEach((el) => {
+  show(el);
+  el.addEventListener('mouseenter', () => scramble(el, { perChar: 70 }));
+});
+
+document.querySelectorAll('.row').forEach((row) => {
+  const title = row.querySelector('[data-scramble="title"]');
+  const labels = row.querySelectorAll('[data-scramble="label"]');
+  labels.forEach(show);
+  if (touch) { show(title); return; }                // no hover on touch: titles are simply there
+  clear(title);
+  const enter = () => {
+    scramble(title, { mode: 'type', perChar: 70 });
+    labels.forEach((l) => scramble(l, { perChar: 32, min: 300, max: 450 }));
+  };
+  row.addEventListener('mouseenter', enter);
+  row.addEventListener('focus', enter);
+  row.addEventListener('mouseleave', () => clear(title));
+  row.addEventListener('blur', () => clear(title));
+});
+
+loadEls.forEach(prepare);
+if (!Autoplay.enabled) document.fonts.ready.then(decodeHero);
+
+if (Autoplay.enabled) {
+  const rows = [...document.querySelectorAll('.row')];
+  document.fonts.ready.then(() => Autoplay.loop(async () => {
+    decodeHero();
+    await Autoplay.moveTo(0.62, 0.34, 10);
+    await Autoplay.wait(1500);
+    for (const row of rows) {
+      await Autoplay.hoverEl(row, 520, { dx: -innerWidth * 0.12 });
+      await Autoplay.wait(780);
+    }
+    await Autoplay.moveTo(0.62, 0.33, 700);
+    await Autoplay.hoverEl('.nav a:nth-child(2)', 700);
+    await Autoplay.wait(600);
+    await Autoplay.hoverEl('.nav a:nth-child(3)', 300);
+    await Autoplay.wait(700);
+    await Autoplay.moveTo(0.62, 0.34, 600);
+  }));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Card opens into the page · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  body { overflow-x: hidden; }
+  .page { min-height: 100vh; padding: 0 40px 40px; transform-origin: 50% 40vh; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .intro { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin: 18px 0 44px; }
+  .intro h1 { margin: 0; font-size: clamp(56px, 9.4vw, 132px); }
+  .intro h1 em { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+  .intro p { margin: 0 0 14px; max-width: 290px; font-size: 15px; color: var(--muted); }
+
+  /* ---------- effect: card opens into the page ---------- */
+  .work-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .work-card { display: block; color: inherit; text-decoration: none; cursor: pointer; transition: opacity 0.3s; }
+  .work-card__media { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; background: var(--paper-2); }
+  .work-card__frame { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; }
+  .work-card__frame img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s var(--ease-out); }
+  .work-card:is(:hover, .is-hover) .work-card__frame img { scale: 1.06; }
+  .work-card__cap { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 2px 0; }
+  .work-card__cap b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .work-card__cap span { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .work-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 12px; }
+
+  .case-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(14, 14, 16, 0.62); opacity: 0; pointer-events: none; }
+  .case-open { overflow: hidden; }
+  .case-open .case-backdrop { pointer-events: auto; }
+  .case { position: fixed; inset: 16px; z-index: 50; }
+  .case[hidden] { display: none; }
+  .case__sheet {
+    position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+    background: #fbfaf6; border-radius: 22px; clip-path: inset(0px 0px 0px 0px round 22px);
+  }
+  .case__top { display: grid; grid-template-columns: 1fr 46%; min-height: 100%; }
+  .case__text { display: flex; flex-direction: column; padding: 40px 48px 40px 44px; }
+  .case__kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+  .case__title { margin: 40px 0 20px; font-size: clamp(48px, 7vw, 100px); font-weight: 600; letter-spacing: -0.05em; line-height: 0.9; }
+  .case__sub { margin: 0 0 18px; font-family: var(--font-serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.08; max-width: 18em; }
+  .case__body { margin: 0 0 28px; max-width: 34em; font-size: 15px; line-height: 1.5; color: #3b3935; }
+  .case__meta { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 8px 36px; margin: auto 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+  .case__meta dt { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .case__meta dd { margin: 4px 0 0; font-size: 14px; font-weight: 500; }
+  .case__media { position: relative; margin: 16px; }
+  .case__media .work-card__frame { border-radius: 14px; }
+  .case__close {
+    position: absolute; top: 28px; right: 28px; z-index: 3; width: 48px; height: 48px; border: 0; border-radius: 50%;
+    background: var(--ink); color: var(--paper); font: 400 22px/1 var(--font-sans); cursor: pointer;
+  }
+  .case__close:is(:hover, .is-hover) { background: var(--accent); }
+  .case__more { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 16px 16px; }
+  .case__more img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; }
+  .case__more p { grid-column: 1 / -1; margin: 40px 28px 56px; font-family: var(--font-serif); font-size: clamp(28px, 3.4vw, 46px); line-height: 1.05; max-width: 22em; }
+
+  .is-autoplay :focus-visible { outline: none; }
+  @media (max-width: 760px) {
+    .page { padding: 0 20px 32px; } .top nav a:not(:last-child) { display: none; }
+    .intro { display: block; margin: 8px 0 28px; } .intro p { margin-top: 14px; }
+    .work-grid { grid-template-columns: 1fr 1fr; }
+    .case { inset: 8px; }
+    .case__top { grid-template-columns: 1fr; }
+    .case__media { order: -1; height: 56vh; margin: 8px 8px 0; }
+    .case__text { padding: 24px 22px 32px; } .case__title { margin-top: 16px; } .case__meta { margin-top: 8px; }
+    .case__meta { grid-template-columns: repeat(2, auto); }
+    .case__more { grid-template-columns: 1fr; padding: 0 8px 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div class="brand">North <i>Office</i></div>
+      <nav class="mono"><a href="#">Work</a><a href="#">Studio</a><a href="#">Contact</a></nav>
+    </header>
+    <section class="intro">
+      <h1 class="display">Selected <em>work</em></h1>
+      <p>Five projects from the last two years. Open one to read how it came together.</p>
+    </section>
+    <div class="work-grid">
+      <a class="work-card" href="#halden" data-case="halden">
+        <div class="work-card__media"><div class="work-card__frame"><img src="media/p01.jpg" alt=""></div></div>
+        <div class="work-card__cap"><b>Halden Coffee</b><span>2026</span></div>
+      </a>
+      <a class="work-card" href="#vale" data-case="vale">
+        <div class="work-card__media"><div class="work-card__frame"><img src="media/p07.jpg" alt=""></div></div>
+        <div class="work-card__cap"><b>Atelier Vale</b><span>2025</span></div>
+      </a>
+      <a class="work-card" href="#mono" data-case="mono">
+        <div class="work-card__media"><div class="work-card__frame"><img src="media/p11.jpg" alt=""></div></div>
+        <div class="work-card__cap"><b>Mono Runner</b><span>2026</span></div>
+      </a>
+      <a class="work-card" href="#lumen" data-case="lumen">
+        <div class="work-card__media"><div class="work-card__frame"><img src="media/p03.jpg" alt=""></div></div>
+        <div class="work-card__cap"><b>Lumen Baths</b><span>2025</span></div>
+      </a>
+      <a class="work-card" href="#orra" data-case="orra">
+        <div class="work-card__media"><div class="work-card__frame"><img src="media/p08.jpg" alt=""></div></div>
+        <div class="work-card__cap"><b>Orra Skin</b><span>2026</span></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="case-backdrop"></div>
+  <article class="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
+    <div class="case__sheet">
+      <div class="case__top">
+        <div class="case__text">
+          <div class="case__kicker" data-fade></div>
+          <h2 class="case__title" id="case-title"></h2>
+          <p class="case__sub"></p>
+          <p class="case__body"></p>
+          <dl class="case__meta" data-fade></dl>
+        </div>
+        <div class="case__media"></div>
+      </div>
+      <div class="case__more" data-fade></div>
+    </div>
+    <button class="case__close" type="button" aria-label="Close case">&times;</button>
+  </article>
+
+  <div class="demo-tag"><b>19</b> Card opens into the page · awesome-motion-md</div>
+
+<script>
+/* ---------- content (in a real site this comes from the project page or CMS) ---------- */
+const CASES = {
+  halden: { title: 'Halden Coffee', sub: 'A roastery identity that smells like a Sunday morning.', body: 'We rebuilt Halden from the bag up: a stencil wordmark cut from the roaster’s own shipping crates, a warm two-colour system and labels the baristas can write on by hand.', meta: ['Identity, Packaging', '2026', '4 people', '10 weeks'], more: ['l03', 'l04'], quote: 'The bags became the menu board. Nobody asked for that, and it’s the part people photograph.' },
+  vale: { title: 'Atelier Vale', sub: 'A quiet website for loud buildings.', body: 'Atelier Vale designs schools and libraries in timber. Their site now reads like a monograph: one project per page, drawings at full size and an index you can sort by material.', meta: ['Website, Art direction', '2025', '3 people', '14 weeks'], more: ['l05', 'l06'], quote: 'Every drawing loads at the size it was drawn. The site gets out of the way.' },
+  mono: { title: 'Mono Runner', sub: 'A launch film shot in one continuous take.', body: 'For the first Mono Runner we skipped the studio and followed one runner across the city at dawn, in a single shot. The cut-downs ran on every launch channel for six weeks.', meta: ['Film, Motion', '2026', '6 people', '5 weeks'], more: ['l02', 'l06'], quote: 'One take, one runner, one city. The shoe never needed a close-up.' },
+  lumen: { title: 'Lumen Baths', sub: 'Wayfinding you can read through steam.', body: 'Signs for a public bathhouse have to survive heat, water and bare feet. We set everything in one heavy grotesk, cast the numbers in ceramic and coloured each floor by water temperature.', meta: ['Wayfinding, Signage', '2025', '5 people', '6 months'], more: ['l01', 'l05'], quote: 'Warm floors are orange, cold floors are blue. Visitors learn it in one visit.' },
+  orra: { title: 'Orra Skin', sub: 'Packaging that needs no outer box.', body: 'Orra’s new range ships in one folded sleeve printed on the inside, so the box becomes the leaflet. Fewer parts, no plastic window and a better unboxing than the one it replaced.', meta: ['Packaging, Identity', '2026', '3 people', '8 weeks'], more: ['l07', 'l08'], quote: 'Open the sleeve flat and it’s the instructions, printed where you’ll actually read them.' },
+};
+const META_LABELS = ['Scope', 'Year', 'Team', 'Time'];
+
+/* ---------- effect: card opens into the page ---------- */
+gsap.registerPlugin(Flip, SplitText);
+const page = document.querySelector('.page');
+const cards = [...document.querySelectorAll('.work-card')];
+const backdrop = document.querySelector('.case-backdrop');
+const caseEl = document.querySelector('.case');
+const sheet = caseEl.querySelector('.case__sheet');
+const slot = caseEl.querySelector('.case__media');
+const closeBtn = caseEl.querySelector('.case__close');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR = 0.9, EASE = 'expo.inOut', PAGE_SCALE = 0.96;
+let current = null, splits = [], tl = null;
+
+// clip-path that shows only `r` (a viewport rect) inside the fixed sheet
+function clipFor(r, radius) {
+  const s = caseEl.getBoundingClientRect();
+  return `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px round ${radius}px)`;
+}
+
+function fill(data, index) {
+  caseEl.querySelector('.case__kicker').textContent = `Case ${String(index + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+  caseEl.querySelector('.case__title').textContent = data.title;
+  caseEl.querySelector('.case__sub').textContent = data.sub;
+  caseEl.querySelector('.case__body').textContent = data.body;
+  caseEl.querySelector('.case__meta').innerHTML = data.meta.map((v, i) => `<div><dt>${META_LABELS[i]}</dt><dd>${v}</dd></div>`).join('');
+  caseEl.querySelector('.case__more').innerHTML = data.more.map((m) => `<img src="media/${m}.jpg" alt="">`).join('') + `<p>“${data.quote}”</p>`;
+}
+
+function openCase(card) {
+  if (current) return;
+  current = card;
+  const frame = card.querySelector('.work-card__frame');
+  fill(CASES[card.dataset.case], cards.indexOf(card));
+  caseEl.hidden = false;
+  sheet.scrollTop = 0;                          // only works once the sheet is displayed
+  page.inert = true;
+  document.documentElement.classList.add('case-open');
+
+  const state = Flip.getState(frame, { props: 'borderRadius' });
+  const fromClip = clipFor(frame.getBoundingClientRect(), 10);
+  slot.appendChild(frame);                      // the card's own image becomes the page's hero
+  closeBtn.focus({ preventScroll: true });
+
+  if (reduceMotion) {
+    gsap.fromTo(caseEl, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    gsap.set(backdrop, { opacity: 1 });
+    return;
+  }
+  splits = [SplitText.create(caseEl.querySelector('.case__title'), { type: 'lines', mask: 'lines' }),
+            SplitText.create(caseEl.querySelectorAll('.case__sub, .case__body'), { type: 'lines', mask: 'lines' })];
+  const others = cards.filter((c) => c !== card);
+  tl = gsap.timeline({ defaults: { ease: EASE } })
+    .set(sheet, { clipPath: fromClip })
+    .to(backdrop, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 0)
+    .to(others, { opacity: 0.3, duration: 0.25, ease: 'none' }, 0)
+    .to(page, { scale: PAGE_SCALE, duration: DUR }, 0)
+    .add(Flip.from(state, { duration: DUR, ease: EASE, absolute: true, scale: false }), 0)
+    .to(sheet, { clipPath: 'inset(0px 0px 0px 0px round 22px)', duration: DUR }, 0)
+    .from(splits[0].lines, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.08 }, DUR * 0.55)
+    .from(splits[1].lines, { yPercent: 110, duration: 0.8, ease: 'expo.out', stagger: 0.06 }, DUR * 0.68)
+    .from(caseEl.querySelectorAll('[data-fade]'), { y: 14, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.04 }, DUR * 0.75)
+    .from(closeBtn, { scale: 0, rotation: -90, duration: 0.6, ease: 'back.out(1.8)' }, DUR * 0.7);
+}
+
+function closeCase() {
+  if (!current) return;
+  const card = current, holder = card.querySelector('.work-card__media'), frame = slot.querySelector('.work-card__frame');
+  const content = [...caseEl.querySelectorAll('.case__text > *, .case__more'), closeBtn];
+  tl?.progress(1).kill();
+  const finish = () => {
+    holder.appendChild(frame);
+    gsap.set([frame, sheet, page, ...content, ...cards], { clearProps: 'all' });
+    gsap.set(backdrop, { opacity: 0 });
+    splits.forEach((s) => s.revert()); splits = [];
+    caseEl.hidden = true; page.inert = false;
+    document.documentElement.classList.remove('case-open');
+    current = null;
+    card.focus({ preventScroll: true });
+  };
+  if (reduceMotion) { gsap.to(caseEl, { opacity: 0, duration: 0.2, onComplete: () => { gsap.set(caseEl, { clearProps: 'opacity' }); finish(); } }); return; }
+
+  // measure the card where it will be once the page is back at scale 1
+  gsap.set(page, { scale: 1 });
+  const dest = Flip.getState(holder);
+  const toClip = clipFor(holder.getBoundingClientRect(), 10);
+  gsap.set(page, { scale: PAGE_SCALE });
+
+  tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: finish })
+    .to(content, { opacity: 0, duration: 0.22, ease: 'power2.in' }, 0)
+    .add(Flip.fit(frame, dest, { duration: 0.8, ease: EASE, absolute: true, scale: false }), 0.1)
+    .to(frame, { borderRadius: 10, duration: 0.8 }, 0.1)
+    .to(sheet, { clipPath: toClip, duration: 0.8 }, 0.1)
+    .to(page, { scale: 1, duration: 0.8 }, 0.1)
+    .to(backdrop, { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, 0.4)
+    .to(cards, { opacity: 1, duration: 0.4, ease: 'none' }, 0.5);
+}
+
+cards.forEach((card) => card.addEventListener('click', (e) => { e.preventDefault(); openCase(card); }));
+closeBtn.addEventListener('click', closeCase);
+backdrop.addEventListener('click', closeCase);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCase(); });
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  A.loop(async () => {
+    await A.moveTo(0.42, 0.95, 300);
+    await A.hoverEl('.work-card:nth-child(2) .work-card__media', 650);
+    await A.wait(250); await A.click();
+    await A.wait(2500);
+    await A.hoverEl('.case__close', 700); await A.wait(150); await A.click();
+    await A.wait(1150);
+    await A.hoverEl('.work-card:nth-child(4) .work-card__media', 750);
+    await A.wait(200); await A.click();
+    await A.wait(1900);
+    await A.hoverEl('.case__close', 700); await A.wait(150); await A.click();
+    await A.wait(1100);
+  }, { reset: async () => { if (current) { tl?.progress(1); closeCase(); tl?.progress(1); } } });
+}
+</script>
+</body>
+</html>

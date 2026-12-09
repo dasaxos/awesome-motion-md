@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Theme shift · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<style>
+  /* ---------- effect: theme shift ---------- */
+  [data-theme="paper"] { --theme-bg: #f1eee8; --theme-ink: #111111; --theme-accent: #ff5b1f; }
+  [data-theme="clay"]  { --theme-bg: #b2441f; --theme-ink: #fbeee4; --theme-accent: #1a0d08; }
+  [data-theme="night"] { --theme-bg: #0e0e10; --theme-ink: #f1eee8; --theme-accent: #ffb35c; }
+  [data-theme="sage"]  { --theme-bg: #cfd5bf; --theme-ink: #17231a; --theme-accent: #2f5d3a; }
+
+  :root {
+    --from-bg: #f1eee8; --to-bg: #f1eee8; --from-ink: #111; --to-ink: #111; --from-accent: #ff5b1f; --to-accent: #ff5b1f; --theme-t: 0; --ink-t: 0;
+    --bg-now: color-mix(in oklab, var(--from-bg), var(--to-bg) calc(var(--theme-t) * 100%));
+    --ink-now: color-mix(in oklab, var(--from-ink), var(--to-ink) calc(var(--ink-t) * 100%));
+    --accent-now: color-mix(in oklab, var(--from-accent), var(--to-accent) calc(var(--ink-t) * 100%));
+  }
+  html.js body { background: var(--bg-now); color: var(--ink-now); }
+  html.js [data-theme] { background: none; color: inherit; }
+  html:not(.js) [data-theme] { background: var(--theme-bg); color: var(--theme-ink); }   /* no JS: hard edges */
+  .kicker, .rule { color: var(--theme-accent); }
+  html.js .kicker { color: var(--accent-now); }
+  html.js .rule { background: var(--accent-now); }
+
+  /* ---------- page dressing ---------- */
+  .top { position: fixed; inset: 0 0 auto; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px 40px; background: var(--bg-now); }
+  html:not(.js) .top { background: #f1eee8; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { justify-self: end; display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .chapter-now { height: 14px; overflow: hidden; text-align: center; }
+  .chapter-now span { display: block; }
+  section { position: relative; padding: 0 40px; }
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: end; padding-top: 120px; padding-bottom: 64px; }
+  .hero h1 { margin: 0; font-size: clamp(56px, 8.6vw, 132px); }
+  .hero h1 i, .ch h2 i { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
+  .hero figure { margin: 0; } .hero figure img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; width: 100%; }
+  .hero figcaption { margin-top: 10px; }
+  .ch { min-height: 115vh; padding-top: 22vh; padding-bottom: 14vh; }
+  .rule { display: block; width: 56px; height: 2px; margin-bottom: 26px; }
+  .ch h2 { margin: 14px 0 0; max-width: 15ch; font-size: clamp(44px, 6.6vw, 104px); }
+  .ch .row { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 24px; margin-top: 9vh; align-items: start; }
+  .ch .row img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+  .ch .row img.wide { aspect-ratio: 16 / 10; }
+  .ch .row p { margin: 0; font-size: 18px; max-width: 30ch; }
+  .ch .row p + p { margin-top: 14px; opacity: 0.7; }
+  .ch .row .lift { margin-top: 18vh; }
+  .outro { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; padding-bottom: 100px; }
+  .outro h2 { margin: 18px 0 30px; font-size: clamp(56px, 9vw, 140px); }
+  .outro a.btn { align-self: start; padding: 15px 24px; border-radius: 99px; background: var(--ink-now); color: var(--bg-now); text-decoration: none; }
+
+  @media (max-width: 760px) {
+    .top { grid-template-columns: 1fr auto; padding: 18px 20px; } .top nav { display: none; }
+    section { padding: 0 20px; }
+    .hero { grid-template-columns: 1fr; padding-top: 110px; }
+    .ch .row { grid-template-columns: 1fr 1fr; } .ch .row > :last-child { grid-column: 1 / -1; } .ch .row .lift { margin-top: 10vh; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Atelier <i>Vale</i></div>
+    <div class="chapter-now mono" aria-hidden="true"><span>Intro</span></div>
+    <nav class="mono"><a href="#">Projects</a><a href="#">Practice</a><a href="#">Contact</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" data-theme="paper" data-chapter="Intro">
+      <h1 class="display">Buildings that <i>age well.</i></h1>
+      <figure><img src="media/l03.jpg" alt="A courtyard house in pale lime plaster"><figcaption class="mono muted">Atelier Vale · architecture and interiors since 2009</figcaption></figure>
+    </section>
+
+    <section class="ch" data-theme="clay" data-chapter="01 Material">
+      <span class="rule"></span><p class="kicker mono">01 — Material</p>
+      <h2 class="display">We build with what the ground <i>gives us.</i></h2>
+      <div class="row">
+        <img src="media/p04.jpg" alt="">
+        <img class="lift" src="media/p10.jpg" alt="">
+        <div><p>Lime plaster, fired clay, oak that has been left to weather. Materials that get better with every winter.</p><p>Our studio keeps a library of 300 samples, most of them from within 80 km.</p></div>
+      </div>
+    </section>
+
+    <section class="ch" data-theme="night" data-chapter="02 Light">
+      <span class="rule"></span><p class="kicker mono">02 — Light</p>
+      <h2 class="display">Every room starts with <i>one window.</i></h2>
+      <div class="row">
+        <div><p>We draw the light before the walls: where the sun lands at 8 am, where it leaves at 6 pm.</p><p>Then the rooms follow it.</p></div>
+        <img class="lift" src="media/p06.jpg" alt="">
+        <img class="wide" src="media/l06.jpg" alt="">
+      </div>
+    </section>
+
+    <section class="ch" data-theme="sage" data-chapter="03 Landscape">
+      <span class="rule"></span><p class="kicker mono">03 — Landscape</p>
+      <h2 class="display">The garden is the <i>first room.</i></h2>
+      <div class="row">
+        <img src="media/p13.jpg" alt="">
+        <div class="lift"><p>Every project begins with a planting plan. Shade, wind and water come first; the house sits where they allow.</p></div>
+        <img class="wide" src="media/l05.jpg" alt="">
+      </div>
+    </section>
+
+    <section class="outro" data-theme="paper" data-chapter="Contact">
+      <span class="rule"></span><p class="kicker mono">Start a project</p>
+      <h2 class="display">Let's draw <i class="serif">yours.</i></h2>
+      <a class="btn mono" href="#">studio@ateliervale.example</a>
+    </section>
+  </main>
+  <div class="demo-tag"><b>17</b> Theme shift · awesome-motion-md</div>
+
+<script>
+document.documentElement.classList.add('js');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* smooth scroll (optional: the effect only listens to native scroll events) */
+if (!reduceMotion) {
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: true });
+  window.lenis = lenis;
+}
+
+/* ---------- effect: theme shift ---------- */
+const ThemeShift = (() => {
+  const root = document.documentElement.style;
+  const sections = [...document.querySelectorAll('[data-theme]')];
+  const CFG = { line: 0.5, zone: 0.45 };          // blend while a boundary crosses mid-screen, over 45% of a screen
+  let tops = [], themes = [], last = '', current = -1;
+  const onChange = [];
+
+  function measure() {
+    tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
+    themes = sections.map((s) => {
+      const cs = getComputedStyle(s);
+      return ['bg', 'ink', 'accent'].map((k) => cs.getPropertyValue('--theme-' + k).trim());
+    });
+    update();
+  }
+
+  function update() {
+    const line = scrollY + innerHeight * CFG.line, zone = innerHeight * CFG.zone;
+    let from = 0, to = 0, t = 0;
+    tops.forEach((top, k) => {                     // the last boundary we have reached wins
+      if (top - zone / 2 <= line) { from = Math.max(0, k - 1); to = k; t = Math.min(1, (line - (top - zone / 2)) / zone); }
+    });
+    const smooth = (v) => v * v * (3 - 2 * v);
+    const inkT = smooth(Math.min(1, Math.max(0, (t - 0.35) / 0.3)));   // text flips faster, so it never sits grey on grey for long
+    t = smooth(t);                                 // ease in and out of each blend
+    const key = `${from}|${to}|${t.toFixed(3)}`;
+    if (key === last) return;
+    last = key;
+    ['bg', 'ink', 'accent'].forEach((k, j) => {
+      root.setProperty(`--from-${k}`, themes[from][j]);
+      root.setProperty(`--to-${k}`, themes[to][j]);
+    });
+    root.setProperty('--theme-t', t.toFixed(3));
+    root.setProperty('--ink-t', inkT.toFixed(3));
+    const active = t >= 0.5 ? to : from;
+    if (active !== current) { current = active; onChange.forEach((fn) => fn(sections[active], active)); }
+  }
+
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }, { passive: true });
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(document.body);   // images and fonts change section positions
+  measure();
+  return { onChange, measure };
+})();
+
+/* ---------- page dressing: chapter label rolls to the active section ---------- */
+(() => {
+  const box = document.querySelector('.chapter-now');
+  ThemeShift.onChange.push((section) => {
+    box.getAnimations({ subtree: true }).forEach((a) => a.cancel());   // fast scrolls: drop rolls in flight
+    while (box.children.length > 1) box.firstElementChild.remove();
+    const old = box.firstElementChild, next = document.createElement('span');
+    next.textContent = section.dataset.chapter;
+    if (reduceMotion || !old) { box.replaceChildren(next); return; }
+    box.append(next);
+    const opts = { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' };
+    old.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], opts);
+    const roll = next.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], opts);
+    roll.onfinish = () => { old.remove(); roll.cancel(); };
+  });
+})();
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  const top = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY;
+  A.loop(async () => {
+    await A.moveTo(0.86, 0.62, 200);
+    await A.scrollTo(top('[data-theme="clay"]') - innerHeight * 0.15, 1500);
+    await A.wait(650);
+    await A.scrollTo(top('[data-theme="night"]') - innerHeight * 0.15, 1500);
+    await A.wait(650);
+    await A.scrollTo(top('[data-theme="sage"]') - innerHeight * 0.15, 1500);
+    await A.wait(650);
+    await A.scrollTo(top('.outro'), 1400);
+    await A.wait(900);
+  }, { reset: async () => { window.lenis?.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0); await A.wait(500); } });
+}
+</script>
+</body>
+</html>

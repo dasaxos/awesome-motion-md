@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 · Image trail · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+  .page { position: relative; height: 100%; min-height: 560px; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 40px 34px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .wordmark { font-weight: 700; letter-spacing: -0.04em; font-size: 20px; }
+  .hero { align-self: center; text-align: center; }
+  .hero__kicker { color: var(--muted); margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(76px, 15.5vw, 236px); margin: 0; letter-spacing: -0.06em; line-height: 0.82; }
+  .hero h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.03em; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .foot p { margin: 0; max-width: 36ch; font-size: 15px; color: #3b3935; }
+  .rsvp { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 99px; background: var(--ink); color: var(--paper);
+    text-decoration: none; font-weight: 500; position: relative; z-index: 60; }
+  .rsvp:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .hint { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); color: var(--muted); transition: opacity 0.6s; }
+  .hint.is-gone { opacity: 0; }
+
+  /* ---------- effect: image trail ---------- */
+  .trail { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+  .trail__img { position: absolute; left: 0; top: 0; width: clamp(120px, 14vw, 210px); aspect-ratio: 4 / 5; object-fit: cover;
+    border-radius: 3px; opacity: 0; will-change: transform, opacity; }
+
+  @media (max-width: 760px) {
+    .page { padding: 18px 16px 28px; }
+    .foot { flex-direction: column; align-items: flex-start; }
+    .hint { bottom: auto; top: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top"><div class="wordmark">North Office</div><div class="mono">Open studio · 18.12</div></header>
+  <main class="hero">
+    <div class="mono hero__kicker">Sixteen new works · one night only</div>
+    <h1 class="display"><em>the</em> Winter<br>Show</h1>
+  </main>
+  <footer class="foot">
+    <p>Prints, paintings and objects from the studio's year. Kanalgatan 14, Malmö, 18 December from 6 pm.</p>
+    <a class="rsvp" href="#rsvp">RSVP <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 12 2M4 2h8v8"/></svg></a>
+  </footer>
+  <div class="hint mono">Move to look around</div>
+</div>
+
+<div class="trail" aria-hidden="true">
+  <img class="trail__img" src="media/p01.jpg" alt=""><img class="trail__img" src="media/p02.jpg" alt=""><img class="trail__img" src="media/p03.jpg" alt=""><img class="trail__img" src="media/p04.jpg" alt="">
+  <img class="trail__img" src="media/p05.jpg" alt=""><img class="trail__img" src="media/p06.jpg" alt=""><img class="trail__img" src="media/p07.jpg" alt=""><img class="trail__img" src="media/p08.jpg" alt="">
+  <img class="trail__img" src="media/p09.jpg" alt=""><img class="trail__img" src="media/p10.jpg" alt=""><img class="trail__img" src="media/p11.jpg" alt=""><img class="trail__img" src="media/p12.jpg" alt="">
+  <img class="trail__img" src="media/p13.jpg" alt=""><img class="trail__img" src="media/p14.jpg" alt=""><img class="trail__img" src="media/p15.jpg" alt=""><img class="trail__img" src="media/p16.jpg" alt="">
+</div>
+
+<div class="demo-tag"><b>30</b> Image trail · awesome-motion-md</div>
+
+<script>
+/* Image trail: every N px of pointer travel, the next image from a pool pops in at the cursor, drifts on, and shrinks away. */
+function initImageTrail(container, opts = {}) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const o = Object.assign({
+    spacing: () => Math.max(80, innerWidth * 0.085),  // px of travel between images
+    drift: 3,                                          // how far an image keeps sliding (x last move)
+    life: 0.75,                                        // s before it starts to leave
+  }, opts);
+  const pool = [...container.querySelectorAll('.trail__img')];
+  let i = 0, z = 1, travelled = 0, last = null;
+
+  function spawn(x, y, dx = 0, dy = 0) {
+    const img = pool[i++ % pool.length];
+    const w = img.offsetWidth, h = img.offsetHeight;
+    gsap.killTweensOf(img);
+    gsap.set(img, { x: x - w / 2, y: y - h / 2, zIndex: ++z, rotation: 0, scale: 1, opacity: 0 });
+    if (reduced) {                                     // no motion: appear in place, fade out
+      gsap.timeline().to(img, { opacity: 1, duration: 0.2 }).to(img, { opacity: 0, duration: 0.6 }, 1.1);
+      return;
+    }
+    const tl = gsap.timeline();
+    tl.fromTo(img, { scale: 0.45, rotation: gsap.utils.random(-14, 14) },
+        { scale: 1, rotation: gsap.utils.random(-6, 6), duration: 0.7, ease: 'elastic.out(1, 0.6)' }, 0)
+      .to(img, { opacity: 1, duration: 0.12 }, 0)
+      .to(img, { x: `+=${dx * o.drift}`, y: `+=${dy * o.drift}`, duration: 1.5, ease: 'power4.out' }, 0)
+      .to(img, { scale: 0, opacity: 0, rotation: `+=${gsap.utils.random(-12, 12)}`, duration: 0.55, ease: 'back.in(1.6)' }, o.life);
+  }
+
+  function onMove(e) {
+    if (e.pointerType === 'touch') return;
+    const x = e.clientX, y = e.clientY;
+    if (!last) { last = { x, y }; return; }
+    const dx = x - last.x, dy = y - last.y;
+    travelled += Math.hypot(dx, dy);
+    const gap = o.spacing() * (reduced ? 2 : 1);
+    if (travelled >= gap) {
+      travelled = 0;
+      const len = Math.hypot(dx, dy) || 1, cap = Math.min(len, 40);  // clamp the drift on very fast flicks
+      spawn(x, y, (dx / len) * cap, (dy / len) * cap);
+    }
+    last = { x, y };
+  }
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') spawn(e.clientX, e.clientY); }); // touch: tap to drop one
+  return { spawn };
+}
+
+const trail = initImageTrail(document.querySelector('.trail'));
+
+/* demo dressing: the hint fades after the first real movement */
+const hint = document.querySelector('.hint');
+if (!matchMedia('(hover: hover)').matches) hint.textContent = 'Tap to look around';
+addEventListener('pointermove', () => hint.classList.add('is-gone'), { once: true });
+
+/* autoplay: smooth path through points. Same idea as Autoplay.path, but time-based over short moveTo
+   steps, so a first frame stamped before performance.now() can't break it. */
+const AP = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointermove', (e) => { AP.x = e.clientX; AP.y = e.clientY; }, true);
+async function glide(points, ms) {
+  if (!Autoplay.enabled) return;
+  const P = [[AP.x, AP.y], ...points.map(([x, y]) => [x <= 1 ? x * innerWidth : x, y <= 1 ? y * innerHeight : y])];
+  const n = P.length - 1, t0 = performance.now();
+  for (let t = 0; t < 1; t = Math.min(1, (performance.now() - t0) / ms)) {
+    const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
+    const cr = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u);
+    await Autoplay.moveTo(Math.max(2, cr(0)), Math.max(2, cr(1)), 16, 'linear');
+  }
+  await Autoplay.moveTo(Math.max(2, P[n][0]), Math.max(2, P[n][1]), 16, 'linear');
+}
+
+/* autoplay showcase: sweeping loops across the poster, then a pause while the trail drains */
+Autoplay.loop(async () => {
+  await glide([[0.22, 0.42], [0.38, 0.22], [0.58, 0.3], [0.7, 0.55], [0.52, 0.72], [0.3, 0.62], [0.36, 0.4]], 3000);
+  await glide([[0.6, 0.36], [0.82, 0.26], [0.9, 0.5], [0.72, 0.7]], 1600);   // faster arc: longer drift
+  await glide([[0.5, 0.52], [0.3, 0.46], [0.16, 0.6]], 1500);
+  await Autoplay.wait(1500);
+});
+</script>
+</body>
+</html>

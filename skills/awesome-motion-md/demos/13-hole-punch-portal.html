@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Hole-punch portal · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- page dressing ---------- */
+  body { overflow-x: hidden; }
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 4vw; color: var(--paper); }
+  .nav b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .nav b span { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+  .chapter-1 { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; padding: 16vh 4vw 6vh; color: var(--paper); }
+  .chapter-1 h1 { margin: 10px 0 0; font-size: clamp(56px, 10.5vw, 176px); }
+  .chapter-1 h1 em, .next-title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .chapter-1 .row { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .chapter-1 p { margin: 0; max-width: 340px; font-size: 16px; line-height: 1.4; }
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; padding: 6vh 4vw 20vh; align-items: start; }
+  .story img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+  .story p { margin: 0 0 1em; max-width: 480px; font-size: 19px; line-height: 1.45; }
+  .story .quote { font-family: var(--font-serif); font-size: clamp(30px, 3.4vw, 52px); line-height: 1.05; margin-top: 8vh; }
+  @media (max-width: 760px) {
+    .story { grid-template-columns: 1fr; }
+    .chapter-1 .row span { display: none; }
+  }
+
+  /* ---------- the effect: hole-punch portal ---------- */
+  /* Default (no JS, reduced motion): the two chapters simply stack in the flow */
+  .portal { position: relative; background: var(--paper); }
+  .portal-frame { position: relative; height: 100vh; overflow: hidden; }
+  .portal-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .portal-hole { position: relative; min-height: 100vh; display: grid; place-items: center; background: var(--paper); text-align: center; padding: 12vh 4vw; }
+  .portal-hint { font-family: var(--font-serif); font-style: italic; font-size: clamp(20px, 1.8vw, 28px); }
+  .portal-next { display: grid; justify-items: center; gap: 18px; }
+  .next-title { margin: 0; font-size: clamp(48px, 7.4vw, 124px); }
+  .portal-next p { margin: 0; max-width: 470px; font-size: 18px; line-height: 1.45; }
+  .portal-pill { display: none; }
+
+  /* Live (JS added .is-live): layers stack inside one pinned screen */
+  .portal.is-live { height: 100vh; overflow: hidden; }
+  .portal.is-live .portal-frame { position: absolute; inset: 0; will-change: transform; }
+  .portal.is-live .portal-frame > img { will-change: transform; }
+  .portal.is-live .portal-hole { position: absolute; inset: 0; min-height: 0; padding: 0; z-index: 2; clip-path: inset(50% 50% 50% 50%); }
+  .portal.is-live .portal-hint { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); }
+  .portal.is-live .portal-next { margin-top: 6vh; padding: 0 6vw; }
+  .portal.is-live .portal-pill { display: flex; position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); gap: 8px; align-items: center;
+    background: var(--paper); color: var(--ink); border-radius: 99px; padding: 7px 8px 7px 14px; box-shadow: 0 1px 0 var(--line); white-space: nowrap; }
+  .portal-pill .num { display: inline-block; height: 1.25em; overflow: hidden; vertical-align: bottom; }
+  .portal-pill .num span { display: block; line-height: 1.25em; }
+  .portal-pill .cta { background: var(--ink); color: var(--paper); border-radius: 99px; padding: 3px 10px; }
+  @media (max-width: 760px) { .portal-pill .cta { display: none; } .portal.is-live .portal-pill { padding-right: 14px; } }
+</style>
+</head>
+<body>
+  <header class="nav"><b>Halden Coffee <span>Field notes</span></b><span class="mono">Menu</span></header>
+
+  <section class="portal" data-hole-punch>
+    <div class="portal-frame">
+      <img src="media/l06.jpg" alt="">
+      <div class="chapter-1">
+        <div><span class="mono">Chapter 01</span><h1 class="display">Where it<br><em>grows.</em></h1></div>
+        <div class="row"><p>Finca Alta sits at 1,600 metres. The first picking starts in November, by hand, one ripe cherry at a time.</p><span class="mono">Scroll to go on</span></div>
+      </div>
+    </div>
+
+    <div class="portal-hole">
+      <span class="portal-hint">Let’s go deeper…</span>
+      <div class="portal-next">
+        <span class="mono muted">[ 02 ]</span>
+        <h2 class="next-title display">Where it <em>rests.</em></h2>
+        <p>Green coffee travels for six weeks, then waits another three in our harbour store before it ever meets a roaster.</p>
+      </div>
+    </div>
+
+    <div class="portal-pill mono" aria-hidden="true">Chapter <span class="num"><span>01</span><span>02</span></span> / 03 <span class="cta">Full story</span></div>
+  </section>
+
+  <section class="story">
+    <img src="media/p11.jpg" alt="" loading="lazy">
+    <div>
+      <p>The harbour store is cool, dry and dark. Sacks rest on wooden pallets, a hand’s width off the floor, and every lot is tasted again before it is roasted.</p>
+      <p>Resting lets the beans settle after the crossing. It is the slowest part of our year, and the one we refuse to rush.</p>
+      <p class="quote">“Most of our job is waiting well.”</p>
+    </div>
+  </section>
+
+  <div class="demo-tag"><b>13</b> Hole-punch portal · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+
+  const nav = document.querySelector('.nav');
+
+  function initHolePunch(section) {
+    if (reduceMotion) return null;                    // chapters stay stacked in normal flow
+    section.classList.add('is-live');
+    const frame = section.querySelector('.portal-frame');
+    const hole = section.querySelector('.portal-hole');
+
+    return gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: section, start: 'top top', end: '+=230%', pin: true, scrub: true },
+    })
+      // 1. the outgoing picture steps back: a paper margin appears around it
+      .to(frame, { scale: 0.92, borderRadius: 18, duration: 0.5, ease: 'power1.out' }, 0)
+      .fromTo(frame.querySelector('img'), { scale: 1.12 }, { scale: 1, duration: 1.1 }, 0)
+      .to(frame.querySelector('.chapter-1'), { yPercent: -8, opacity: 0, duration: 0.45 }, 0.05)
+      // 2. a page-coloured hole opens dead centre and grows until it covers everything
+      .fromTo(hole, { clipPath: 'inset(50% 50% 50% 50% round 6px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1, ease: 'power1.in' }, 0.1)
+      .fromTo(hole.querySelector('.portal-hint'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.35)   // keep the tiny hole clean
+      // 3. the next chapter rises in under the hint
+      .to(hole.querySelector('.portal-hint'), { y: () => -innerHeight * 0.2, opacity: 0.55, duration: 0.4, ease: 'power2.inOut' }, 1.25)
+      .from(hole.querySelectorAll('.portal-next > *'), { yPercent: 60, opacity: 0, duration: 0.35, stagger: 0.08, ease: 'power3.out' }, 1.35)
+      // page dressing: nav colour and chapter counter follow the hole
+      .to(nav, { color: '#111111', duration: 0.12 }, 0.95)
+      .to(section.querySelectorAll('.portal-pill .num span'), { yPercent: -100, duration: 0.12, ease: 'power2.inOut' }, 1.0);
+  }
+
+  let portalTl = null;
+  document.fonts.ready.then(() => {
+    portalTl = initHolePunch(document.querySelector('[data-hole-punch]'));
+    if (reduceMotion) nav.style.color = '#111111';
+    ScrollTrigger.refresh();
+    if (Autoplay.enabled && portalTl) runShowcase();
+  });
+
+  // ---------- autoplay showcase (README GIF) ----------
+  function runShowcase() {
+    Autoplay.cursor(false);
+    const glide = (y, ms) => new Promise((r) => lenis.scrollTo(y, { duration: ms / 1000, easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2, force: true, onComplete: r }));
+    Autoplay.loop(async () => {
+      await Autoplay.wait(250);
+      await glide(portalTl.scrollTrigger.end, 5600);
+      await Autoplay.wait(1300);
+      await glide(0, 2300);
+      await Autoplay.wait(350);
+    }, { reset: async () => { lenis.scrollTo(0, { immediate: true, force: true }); await Autoplay.wait(60); } });
+  }
+</script>
+</body>
+</html>

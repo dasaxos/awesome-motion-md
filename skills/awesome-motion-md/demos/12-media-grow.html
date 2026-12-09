@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Media grows to full-bleed · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- page dressing ---------- */
+  body { overflow-x: hidden; }
+  .nav { position: absolute; inset: 0 0 auto 0; z-index: 5; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 4vw; }
+  .nav b { font-size: 18px; font-weight: 650; letter-spacing: -0.03em; }
+  .nav ul { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
+  .foot { position: absolute; inset: auto 4vw 20px 4vw; display: flex; justify-content: space-between; color: var(--muted); }
+  .details { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6vw; padding: 16vh 4vw 20vh; }
+  .details h2 { margin: 0; font-size: clamp(36px, 5vw, 76px); }
+  .details p { margin: 0 0 1em; max-width: 520px; font-size: 18px; line-height: 1.45; }
+  .details dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; margin: 32px 0 0; border-top: 1px solid var(--line); padding-top: 18px; }
+  .details dt { color: var(--muted); }
+  .details dd { margin: 0; }
+  @media (max-width: 760px) {
+    .nav ul li:not(:last-child), .foot span:last-child { display: none; }
+    .details { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- the effect ---------- */
+  .grow { position: relative; height: 100vh; overflow: hidden; background: var(--paper); }
+  .grow-title { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center;
+    font-size: clamp(48px, 9.4vw, 160px); font-weight: 600; line-height: 0.94; letter-spacing: -0.05em; }
+  .grow-title .t-line { display: block; }
+  .grow-title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .grow-slot { display: inline-block; width: 1.55em; height: 0.74em; margin-right: 0.12em; border-radius: 0.14em; overflow: hidden; vertical-align: -0.04em; }
+  .grow-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+  .grow-media { position: absolute; inset: 0; z-index: 2; visibility: hidden; }
+  .grow.is-ready .grow-media { visibility: visible; }
+  .grow.is-ready .grow-slot img { visibility: hidden; }           /* the stage layer takes over from the inline image */
+  .grow-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 0 0; }
+  .grow-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,14,16,0.15), rgba(14,14,16,0.6)); opacity: 0; }
+  .grow-copy { position: absolute; left: 4vw; right: 4vw; bottom: 9vh; color: var(--paper); }
+  .grow-copy .mask { display: block; overflow: hidden; }
+  .grow-copy .ln { display: block; font-size: clamp(30px, 4.6vw, 76px); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em; }
+  .grow-copy em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: #ffb38f; }
+  .grow-meta { position: absolute; right: 4vw; bottom: calc(9vh + 6px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; color: var(--paper); }
+  .grow.is-ready .grow-copy .ln, .grow.is-ready .grow-meta { will-change: transform, opacity; }
+  @media (max-width: 760px) { .grow-meta { display: none; } }
+</style>
+</head>
+<body>
+  <section class="grow" data-media-grow>
+    <header class="nav"><b>Atelier Vale</b><ul class="mono"><li>Projects</li><li>Practice</li><li>Journal</li><li>Contact</li></ul></header>
+    <h1 class="grow-title">
+      <span class="t-line t-top">Rooms that</span>
+      <span class="t-line"><span class="grow-slot"><img src="media/l05.jpg" alt=""></span><em>follow</em></span>
+      <span class="t-line t-bottom">the light.</span>
+    </h1>
+    <div class="foot mono"><span>Scroll</span><span>Architecture and interiors, Lisbon</span></div>
+
+    <div class="grow-media" aria-hidden="true">
+      <img src="media/l05.jpg" alt="">
+      <div class="grow-shade"></div>
+      <div class="grow-meta mono"><span>Casa Lume, Sintra</span><span>Project 04 / 12</span></div>
+      <p class="grow-copy">
+        <span class="mask"><span class="ln">A house in the hills</span></span>
+        <span class="mask"><span class="ln">that turns with the <em>sun.</em></span></span>
+      </p>
+    </div>
+  </section>
+
+  <section class="details">
+    <div><span class="mono muted">Casa Lume, 2026</span><h2 class="display">Built around<br>one window.</h2></div>
+    <div>
+      <p>Every room in Casa Lume faces the same long opening to the south. Walls step back as the day goes on, so the light moves through the house like a slow clock.</p>
+      <dl class="mono"><dt>Location</dt><dd>Sintra, Portugal</dd><dt>Area</dt><dd>240 m²</dd><dt>Status</dt><dd>Completed</dd></dl>
+    </div>
+  </section>
+
+  <div class="demo-tag"><b>12</b> Media grows to full-bleed · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+
+  function initMediaGrow(section) {
+    const slot = section.querySelector('.grow-slot');
+    const media = section.querySelector('.grow-media');
+    const img = media.querySelector('img');
+
+    // Start state: the clip sits exactly on the inline slot, and the image is scaled to cover the slot
+    function from() {
+      const s = section.getBoundingClientRect();
+      const r = slot.getBoundingClientRect();
+      const top = r.top - s.top, left = r.left - s.left;
+      const right = s.width - left - r.width, bottom = s.height - top - r.height;
+      const radius = parseFloat(getComputedStyle(slot).borderRadius) || 0;
+      const scale = Math.max(r.width / s.width, r.height / s.height);
+      return {
+        clip: `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px)`,
+        scale,
+        x: left + r.width / 2 - (s.width * scale) / 2,
+        y: top + r.height / 2 - (s.height * scale) / 2,
+      };
+    }
+
+    if (reduceMotion) return null;                     // keep the static headline with its inline image: no pin, no grow
+    section.classList.add('is-ready');
+
+    let start = from();
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: section, start: 'top top', end: '+=180%', pin: true, scrub: true,
+        invalidateOnRefresh: true,
+        onRefreshInit: () => { start = from(); },        // re-measure on resize (the slot's line never moves, so this is safe mid-scroll)
+      },
+    });
+    tl.fromTo(media, { clipPath: () => start.clip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1, ease: 'power2.inOut' }, 0)
+      .fromTo(img, { x: () => start.x, y: () => start.y, scale: () => start.scale }, { x: 0, y: 0, scale: 1, duration: 1, ease: 'power2.inOut' }, 0)
+      .to(section.querySelector('.t-top'), { yPercent: -60, opacity: 0, duration: 0.6 }, 0)
+      .to(section.querySelector('.t-bottom'), { yPercent: 60, opacity: 0, duration: 0.6 }, 0)
+      .to(section.querySelector('.grow-shade'), { opacity: 1, duration: 0.35 }, 0.85)
+      .from(section.querySelectorAll('.grow-copy .ln'), { yPercent: 110, duration: 0.35, stagger: 0.1, ease: 'power3.out' }, 0.95)
+      .from(section.querySelector('.grow-meta'), { opacity: 0, duration: 0.25 }, 1.0)
+      .to(section.querySelector('.nav'), { color: '#f1eee8', duration: 0.3 }, 0.55);   // page dressing: nav turns light over the image
+    return tl;
+  }
+
+  let growTl = null;
+  document.fonts.ready.then(() => {
+    growTl = initMediaGrow(document.querySelector('[data-media-grow]'));
+    ScrollTrigger.refresh();
+    if (Autoplay.enabled && growTl) runShowcase();
+  });
+
+  // ---------- autoplay showcase (README GIF) ----------
+  function runShowcase() {
+    Autoplay.cursor(false);
+    const glide = (y, ms) => new Promise((r) => lenis.scrollTo(y, { duration: ms / 1000, easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2, force: true, onComplete: r }));
+    Autoplay.loop(async () => {
+      await Autoplay.wait(300);
+      await glide(growTl.scrollTrigger.end, 4600);
+      await Autoplay.wait(1300);
+      await glide(0, 2200);
+      await Autoplay.wait(400);
+    }, { reset: async () => { lenis.scrollTo(0, { immediate: true, force: true }); await Autoplay.wait(60); } });
+  }
+</script>
+</body>
+</html>

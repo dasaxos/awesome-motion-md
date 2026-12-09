@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Stacking cards · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- page dressing ---------- */
+  body { background: var(--night); color: var(--paper); }
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 6vw; }
+  .nav b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .head { padding: 15vh 6vw 7vh; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4vw; }
+  .head h1 { margin: 10px 0 0; font-size: clamp(44px, 6.6vw, 112px); }
+  .head h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--accent); }
+  .head p { margin: 0; max-width: 300px; color: rgba(241, 238, 232, 0.65); font-size: 16px; line-height: 1.45; }
+  .outro { padding: 16vh 6vw 22vh; text-align: center; }
+  .outro h2 { margin: 0; font-size: clamp(40px, 6vw, 96px); }
+  .outro a { display: inline-block; margin-top: 28px; padding: 12px 22px; border-radius: 99px; background: var(--paper); color: var(--ink); text-decoration: none; }
+
+  .card-body { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 3vw; height: 100%; padding: 28px; }
+  .card-copy { display: flex; flex-direction: column; justify-content: space-between; padding: 6px 4px 4px; }
+  .card-top { display: flex; justify-content: space-between; }
+  .stack-card h3 { margin: 0 0 14px; font-size: clamp(48px, 7.4vw, 124px); font-weight: 600; letter-spacing: -0.055em; line-height: 0.88; }
+  .stack-card h3 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .stack-card p { margin: 0 0 22px; max-width: 380px; font-size: 17px; line-height: 1.42; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span { border: 1px solid currentColor; border-radius: 99px; padding: 5px 11px; opacity: 0.75; }
+  .stack-card img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 12px; }
+  .c1 { background: var(--paper); color: var(--ink); }
+  .c2 { background: var(--accent); color: var(--ink); }
+  .c3 { background: var(--accent-2); color: var(--paper); }
+  .c4 { background: var(--paper-2); color: var(--ink); }
+  @media (max-width: 760px) {
+    .head { grid-template-columns: 1fr; }
+    .card-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 18px; gap: 16px; }
+    .stack-card p { font-size: 15px; margin-bottom: 14px; }
+    .tags { display: none; }
+  }
+
+  /* ---------- the effect ---------- */
+  .stack { --stack-top: 12vh; --stack-step: 16px; position: relative; padding: 0 6vw 18vh; }
+  .stack-card {
+    --shade: 0;
+    position: sticky; top: calc(var(--stack-top) + var(--i) * var(--stack-step));
+    height: 74vh; margin-bottom: 9vh; border-radius: 22px; overflow: hidden;
+    transform-origin: 50% 0; will-change: transform;
+  }
+  .stack-card::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--shade); pointer-events: none; }
+  .stack-card:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+  <header class="nav"><b>North Office</b><span class="mono">Start a project</span></header>
+
+  <section class="head">
+    <div><span class="mono" style="opacity:.6">( Process )</span><h1 class="display">Four steps,<br>no <em>surprises.</em></h1></div>
+    <p>Every project runs on the same four steps. You always know which one we are in and what comes next.</p>
+  </section>
+
+  <section class="stack" data-stack>
+    <article class="stack-card c1" style="--i:0">
+      <div class="card-body">
+        <div class="card-copy"><div class="card-top mono"><span>01</span><span>Weeks 1–2</span></div>
+          <div><h3>Listen</h3><p>We interview your team and your customers, and read everything you have already made. No ideas yet, just questions.</p>
+          <div class="tags mono"><span>Interviews</span><span>Audit</span><span>Workshop</span></div></div></div>
+        <img src="media/p02.jpg" alt="">
+      </div>
+    </article>
+    <article class="stack-card c2" style="--i:1">
+      <div class="card-body">
+        <div class="card-copy"><div class="card-top mono"><span>02</span><span>Weeks 3–5</span></div>
+          <div><h3>Sketch</h3><p>Three directions, drawn fast and shown early. We pick one together and throw the other two away.</p>
+          <div class="tags mono"><span>Directions</span><span>Naming</span><span>Moodboards</span></div></div></div>
+        <img src="media/p16.jpg" alt="">
+      </div>
+    </article>
+    <article class="stack-card c3" style="--i:2">
+      <div class="card-body">
+        <div class="card-copy"><div class="card-top mono"><span>03</span><span>Weeks 6–10</span></div>
+          <div><h3>Build <em>it</em></h3><p>Logo, type, colour, motion and the website, made as one system and tested on real screens, not slides.</p>
+          <div class="tags mono"><span>Identity</span><span>Type</span><span>Web</span></div></div></div>
+        <img src="media/p13.jpg" alt="">
+      </div>
+    </article>
+    <article class="stack-card c4" style="--i:3">
+      <div class="card-body">
+        <div class="card-copy"><div class="card-top mono"><span>04</span><span>Week 11 →</span></div>
+          <div><h3>Launch</h3><p>We ship it with you, train your team and stay on call for the first month. Then we check in every quarter.</p>
+          <div class="tags mono"><span>Rollout</span><span>Guidelines</span><span>Support</span></div></div></div>
+        <img src="media/p15.jpg" alt="">
+      </div>
+    </article>
+  </section>
+
+  <section class="outro"><span class="mono" style="opacity:.6">Next step</span><h2 class="display">Tell us what you’re making.</h2><a class="mono" href="#">Start a project</a></section>
+
+  <div class="demo-tag"><b>15</b> Stacking cards · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+
+  function initStackingCards(stack) {
+    const cards = gsap.utils.toArray(stack.querySelectorAll('.stack-card'));
+    if (reduceMotion) return;                         // sticky stacking still works; no scaling or dimming
+    const last = cards[cards.length - 1];
+    const offset = (card) => parseFloat(getComputedStyle(card).top);  // its sticky top in px
+
+    cards.slice(0, -1).forEach((card, i) => {
+      const depth = cards.length - 1 - i;             // how many cards end up on top of this one
+      gsap.to(card, {
+        scale: 1 - depth * 0.045,
+        '--shade': Math.min(0.62, 0.2 + depth * 0.14),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: cards[i + 1],
+          start: 'top bottom',                        // the next card starts to come up
+          endTrigger: last,
+          end: () => `top ${offset(last)}px`,         // until the last card has settled
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+    });
+  }
+
+  document.fonts.ready.then(() => {
+    initStackingCards(document.querySelector('[data-stack]'));
+    ScrollTrigger.refresh();
+    if (Autoplay.enabled) runShowcase();
+  });
+
+  // ---------- autoplay showcase (README GIF) ----------
+  function runShowcase() {
+    Autoplay.cursor(false);
+    const stack = document.querySelector('[data-stack]');
+    const last = stack.lastElementChild;
+    const endY = () => last.offsetTop + stack.offsetTop - parseFloat(getComputedStyle(last).top) + 40;
+    const glide = (y, ms) => new Promise((r) => lenis.scrollTo(y, { duration: ms / 1000, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), force: true, onComplete: r }));
+    Autoplay.loop(async () => {
+      await Autoplay.wait(200);
+      await glide(endY(), 6800);
+      await Autoplay.wait(1200);
+      await glide(0, 2300);
+      await Autoplay.wait(300);
+    }, { reset: async () => { lenis.scrollTo(0, { immediate: true, force: true }); await Autoplay.wait(60); } });
+  }
+</script>
+</body>
+</html>

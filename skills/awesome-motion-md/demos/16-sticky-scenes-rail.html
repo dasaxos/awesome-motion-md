@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Sticky scenes with a progress rail · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- page dressing ---------- */
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: baseline; padding: 22px 4vw; color: #fff; mix-blend-mode: difference; }
+  .nav b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .nav b span { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+  .after { padding: 18vh 4vw 22vh; display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+  .after h2 { margin: 0; font-size: clamp(40px, 6vw, 96px); }
+  .after p { margin: 0; max-width: 460px; font-size: 18px; line-height: 1.45; }
+  .scene h2 { margin: 14px 0 22px; font-size: clamp(56px, 9vw, 150px); }
+  .scene h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .scene p { margin: 0; max-width: 360px; font-size: 18px; line-height: 1.42; }
+  @media (max-width: 760px) { .after { grid-template-columns: 1fr; } }
+
+  /* ---------- the effect ---------- */
+  /* Default (no JS, reduced motion keeps this too): scenes are simple stacked sections */
+  .scenes { position: relative; background: var(--scene-bg, var(--paper)); color: var(--scene-ink, var(--ink)); transition: background-color 0.8s, color 0.8s; }
+  .scene { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: center; min-height: 100vh; padding: 12vh 12vw 8vh 4vw; }
+  .scene-media { margin: 0; height: 72vh; overflow: hidden; border-radius: 14px; }
+  .scene-media img { width: 100%; height: 100%; object-fit: cover; }
+  .scenes-rail, .scenes-time { display: none; }
+
+  /* Live: one sticky stage, scenes swap in place by data-status */
+  .scenes.is-live { height: calc(var(--n) * 100vh); }
+  .scenes.is-live .scenes-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .scenes.is-live .scene { position: absolute; inset: 0; pointer-events: none; }
+  .scenes.is-live .scene-copy > * { transition: transform 0.8s var(--ease-out), opacity 0.3s; }        /* leaving: quick */
+  .scenes.is-live .scene[data-status="active"] .scene-copy > * { transition: transform 0.9s var(--ease-out) 0.2s, opacity 0.6s 0.2s; }  /* arriving: after a beat */
+  .scenes.is-live .scene[data-status="active"] .scene-copy > :nth-child(2) { transition-delay: 0.26s; }
+  .scenes.is-live .scene[data-status="active"] .scene-copy > :nth-child(3) { transition-delay: 0.32s; }
+  .scenes.is-live .scene[data-status="before"] .scene-copy > * { transform: translateY(-40px); opacity: 0; }
+  .scenes.is-live .scene[data-status="after"] .scene-copy > * { transform: translateY(50px); opacity: 0; }
+  .scenes.is-live .scene[data-status="active"] { pointer-events: auto; }
+  .scenes.is-live .scene-media { clip-path: inset(100% 0 0 0 round 14px); transition: clip-path 1s var(--ease-in-out); }
+  .scenes.is-live .scene-media img { transform: scale(1.15); transition: transform 1.6s var(--ease-out); }
+  .scenes.is-live .scene:is([data-status="active"], [data-status="before"]) .scene-media { clip-path: inset(0 0 0 0 round 14px); }
+  .scenes.is-live .scene[data-status="active"] .scene-media img { transform: scale(1); }
+
+  .scenes.is-live .scenes-rail { display: grid; position: absolute; right: 3.2vw; top: 50%; transform: translateY(-50%); gap: 26px; padding-left: 18px; }
+  .scenes-rail::before, .scenes-rail i { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: currentColor; opacity: 0.2; }
+  .scenes-rail i { opacity: 1; background: var(--accent); transform-origin: 50% 0; transform: scaleY(0); width: 2px; left: -0.5px; }
+  .scenes-rail button { all: unset; cursor: pointer; display: flex; gap: 10px; align-items: center; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em;
+    opacity: 0.45; transition: opacity 0.4s, transform 0.5s var(--ease-out); }
+  .scenes-rail button::before { content: ""; position: absolute; left: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; transform: scale(0.4); transition: transform 0.4s, background-color 0.4s; }
+  .scenes-rail button:is(:hover, .is-hover, :focus-visible) { opacity: 0.85; }
+  .scenes-rail button[aria-current="step"] { opacity: 1; transform: translateX(4px); }
+  .scenes-rail button[aria-current="step"]::before { transform: scale(1); background: var(--accent); }
+  .scenes.is-live .scenes-time { display: block; position: absolute; left: 4vw; bottom: 7vh; font: 600 clamp(28px, 3vw, 46px) var(--font-mono); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .scenes-time small { display: block; font-size: 11px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.55; margin-bottom: 6px; }
+
+  /* scene palettes: the stage changes light with the time of day */
+  .scenes[data-scene="0"] { --scene-bg: #f1eee8; --scene-ink: #111111; }
+  .scenes[data-scene="1"] { --scene-bg: #efe6cf; --scene-ink: #111111; }
+  .scenes[data-scene="2"] { --scene-bg: #2a1c17; --scene-ink: #f1eee8; }
+  .scenes[data-scene="3"] { --scene-bg: #0e0e10; --scene-ink: #f1eee8; }
+
+  @media (max-width: 760px) {
+    .scene { grid-template-columns: 1fr; align-content: center; padding: 14vh 6vw 10vh; gap: 4vh; }
+    .scene-media { height: 44vh; order: -1; }
+    .scenes.is-live .scenes-rail { top: auto; bottom: 9vh; right: 6vw; transform: none; gap: 8px; }
+    .scenes-rail button span:last-child { display: none; }
+    .scenes.is-live .scenes-time { bottom: 9vh; left: 6vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scenes.is-live .scene-copy > *, .scenes.is-live .scene-media, .scenes.is-live .scene-media img { transition: opacity 0.3s; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="nav"><b>Atelier Vale <span>Casa Lume</span></b><span class="mono">Projects</span></header>
+
+  <section class="scenes" data-scenes style="--n:4">
+    <div class="scenes-stage">
+      <article class="scene" data-time="07:00">
+        <div class="scene-copy"><span class="mono">Scene 01 / 04</span><h2 class="display">Morning</h2><p>Light comes in low through the east door and lands on the kitchen table first.</p></div>
+        <figure class="scene-media"><img src="media/p16.jpg" alt=""></figure>
+      </article>
+      <article class="scene" data-time="12:30">
+        <div class="scene-copy"><span class="mono">Scene 02 / 04</span><h2 class="display">Noon</h2><p>A folded courtyard roof turns the midday sun into a soft, even glow.</p></div>
+        <figure class="scene-media"><img src="media/p04.jpg" alt=""></figure>
+      </article>
+      <article class="scene" data-time="18:45">
+        <div class="scene-copy"><span class="mono">Scene 03 / 04</span><h2 class="display"><em>Dusk</em></h2><p>For one hour the long south window turns the living room amber.</p></div>
+        <figure class="scene-media"><img src="media/p01.jpg" alt=""></figure>
+      </article>
+      <article class="scene" data-time="22:00">
+        <div class="scene-copy"><span class="mono">Scene 04 / 04</span><h2 class="display">Night</h2><p>Lamps sit low and warm, so the hills outside stay visible after dark.</p></div>
+        <figure class="scene-media"><img src="media/p11.jpg" alt=""></figure>
+      </article>
+
+      <nav class="scenes-rail" aria-label="Scenes"><i></i>
+        <button type="button"><span>01</span><span>Morning</span></button>
+        <button type="button"><span>02</span><span>Noon</span></button>
+        <button type="button"><span>03</span><span>Dusk</span></button>
+        <button type="button"><span>04</span><span>Night</span></button>
+      </nav>
+      <div class="scenes-time" aria-hidden="true"><small>Local time, Sintra</small><span>07:00</span></div>
+    </div>
+  </section>
+
+  <section class="after">
+    <h2 class="display">One house,<br>one day.</h2>
+    <p>Casa Lume was planned around the path of the sun. Every room has its hour, and the house is designed to be at its best in each of them.</p>
+  </section>
+
+  <div class="demo-tag"><b>16</b> Sticky scenes with a progress rail · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  window.lenis = lenis;
+
+  function initStickyScenes(section) {
+    const scenes = [...section.querySelectorAll('.scene')];
+    const buttons = [...section.querySelectorAll('.scenes-rail button')];
+    const fill = section.querySelector('.scenes-rail i');
+    const clock = section.querySelector('.scenes-time span');
+    const n = scenes.length;
+    const minutes = scenes.map((s) => { const [h, m] = s.dataset.time.split(':').map(Number); return h * 60 + m; });
+    section.style.setProperty('--n', n);
+    section.classList.add('is-live');
+    let active = -1;
+
+    function setActive(i) {
+      if (i === active) return;
+      active = i;
+      section.dataset.scene = i;
+      scenes.forEach((s, k) => (s.dataset.status = k < i ? 'before' : k === i ? 'active' : 'after'));
+      scenes.forEach((s, k) => s.setAttribute('aria-hidden', String(k !== i)));
+      buttons.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    }
+
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (self) => {
+        const p = self.progress;
+        setActive(Math.min(n - 1, Math.floor(p * n)));
+        gsap.set(fill, { scaleY: p });
+        // the clock runs through the scene times as you scroll (Spyker's time-of-day idea)
+        const f = Math.max(0, p * n - 0.5);           // scene i shows its own time at the middle of its slice
+        const k = Math.min(n - 2, Math.floor(f));
+        const t = Math.round(minutes[k] + (minutes[k + 1] - minutes[k]) * gsap.utils.clamp(0, 1, f - k));
+        clock.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      },
+    });
+    setActive(0);
+
+    // rail items jump to their scene
+    buttons.forEach((b, i) => b.addEventListener('click', () => {
+      const y = st.start + ((i + 0.5) / n) * (st.end - st.start);
+      window.lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y, behavior: 'smooth' });
+    }));
+    return st;
+  }
+
+  let scenesSt = null;
+  document.fonts.ready.then(() => {
+    scenesSt = initStickyScenes(document.querySelector('[data-scenes]'));
+    ScrollTrigger.refresh();
+    if (Autoplay.enabled) runShowcase();
+  });
+
+  // ---------- autoplay showcase (README GIF) ----------
+  function runShowcase() {
+    const slice = (i) => scenesSt.start + ((i + 0.5) / 4) * (scenesSt.end - scenesSt.start);
+    Autoplay.loop(async () => {
+      await Autoplay.wait(500);
+      await Autoplay.scrollTo(slice(1), 1300);
+      await Autoplay.wait(900);
+      await Autoplay.scrollTo(slice(2), 1300);
+      await Autoplay.wait(900);
+      await Autoplay.scrollTo(slice(3), 1300);
+      await Autoplay.wait(700);
+      await Autoplay.hoverEl('.scenes-rail button:nth-of-type(2)', 800, { dx: -6 });
+      await Autoplay.wait(200);
+      await Autoplay.click();
+      await Autoplay.wait(1700);
+      await Autoplay.moveTo(0.94, 0.9, 600);
+    }, { reset: async () => { lenis.scrollTo(0, { immediate: true, force: true }); await Autoplay.moveTo(0.94, 0.9, 1); await Autoplay.wait(80); } });
+  }
+</script>
+</body>
+</html>

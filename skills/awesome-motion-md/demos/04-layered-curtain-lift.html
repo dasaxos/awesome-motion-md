@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 Layered curtain lift · awesome-motion-md</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- effect: layered curtain lift ---------- */
+  .curtain {
+    --bend-max: 18vh;                  /* how deep the curved edge gets at full speed */
+    position: fixed; inset: 0; z-index: 100; overflow: hidden;
+    display: none; pointer-events: none;
+  }
+  .js .curtain { display: block; animation: curtain-failsafe 0s 5s forwards; }  /* script never ran? get out of the way */
+  .js .curtain.is-ready { animation: none; }
+  .curtain.is-covering { pointer-events: auto; }
+  @keyframes curtain-failsafe { to { visibility: hidden; } }
+  .curtain-layer {
+    position: absolute; left: 0; top: 0; width: 100%;
+    height: calc(100% + var(--bend-max));   /* extra height hides the curve below the fold at rest */
+    background: var(--c);
+    border-radius: 0 0 50% 50% / 0 0 var(--bend, 0px) var(--bend, 0px);
+    will-change: transform;
+  }
+  .curtain-swatch {
+    position: absolute; left: 4vw; right: 4vw; bottom: calc(var(--bend-max) + 22px);
+    display: flex; justify-content: space-between;
+    font: 600 11px/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(17,17,17,.62);
+  }
+  .curtain-layer.is-dark .curtain-swatch { color: rgba(241,238,232,.7); }
+  .curtain-sheet { color: var(--paper); }
+  .sheet-inner { position: absolute; left: 0; right: 0; top: 0; height: 100vh; display: grid; place-items: center; }
+  .sheet-name { font-family: var(--font-serif); font-style: italic; font-size: clamp(64px, 13vw, 210px); line-height: 1; letter-spacing: -0.02em; overflow: hidden; padding: 0 .08em .06em; }
+  .sheet-name span { display: block; }
+  .sheet-top, .sheet-bottom { position: absolute; left: 4vw; right: 4vw; display: flex; justify-content: space-between; font: 600 11px/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+  .sheet-top { top: 28px; }
+  .sheet-bottom { bottom: 46px; opacity: .6; }
+
+  /* ---------- page dressing ---------- */
+  .nav { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 36px; padding: 24px 4vw; }
+  .logo { font-weight: 700; letter-spacing: -0.035em; font-size: 19px; text-decoration: none; margin-right: auto; }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { position: relative; text-decoration: none; padding: 4px 0; }
+  .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease-out); }
+  .nav-links a:is(:hover, .is-hover)::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+  .nav-cta { background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 14px; padding: 11px 18px; border-radius: 99px; }
+  .page { min-height: 100vh; display: grid; grid-template-columns: 1fr 34vw; gap: 4vw; align-items: end; padding: 120px 4vw 7vh; }
+  .kicker { margin: 0 0 22px; }
+  .page-title { font-size: clamp(50px, 7.2vw, 118px); margin: 0 0 30px; }
+  .page-title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .line > span { display: block; }
+  .page-text { max-width: 36ch; color: var(--muted); font-size: 17px; margin: 0; }
+  .chips { display: flex; gap: 8px; margin-top: 30px; }
+  .chips i { width: 34px; height: 34px; border-radius: 50%; background: var(--c); }
+  .page-media { margin: 0; height: 76vh; overflow: hidden; border-radius: 6px; }
+  .page-media img { width: 100%; height: 100%; object-fit: cover; }
+  .is-autoplay .nav-cta { pointer-events: none; }
+  @media (max-width: 720px) {
+    .nav { gap: 18px; }
+    .nav-cta { display: none; }
+    .page { grid-template-columns: 1fr; padding-top: 96px; }
+    .page-media { height: 36vh; order: -1; }
+  }
+</style>
+</head>
+<body>
+<div class="curtain" aria-hidden="true">
+  <!-- bottom of the stack first; the sheet (last) sits on top and lifts first -->
+  <div class="curtain-layer is-dark" style="--c:#26357a"><div class="curtain-swatch"><span>Harbour</span><span>N° 112</span></div></div>
+  <div class="curtain-layer" style="--c:#7d8a5f"><div class="curtain-swatch"><span>Olive leaf</span><span>N° 078</span></div></div>
+  <div class="curtain-layer" style="--c:#d9c8a9"><div class="curtain-swatch"><span>Lime plaster</span><span>N° 003</span></div></div>
+  <div class="curtain-layer" style="--c:#e6a43c"><div class="curtain-swatch"><span>Yellow ochre</span><span>N° 027</span></div></div>
+  <div class="curtain-layer" style="--c:#ff5b1f"><div class="curtain-swatch"><span>Kiln</span><span>N° 041</span></div></div>
+  <div class="curtain-layer curtain-sheet" style="--c:var(--night)">
+    <div class="sheet-inner">
+      <div class="sheet-top"><span>Ochre House</span><span class="sheet-count">01 / 03</span></div>
+      <div class="sheet-name"><span>Ochre House</span></div>
+      <div class="sheet-bottom"><span>Mineral paints</span><span>Since 1987</span></div>
+    </div>
+  </div>
+</div>
+
+<header class="nav">
+  <a class="logo" href="#index" data-page="index">Ochre House</a>
+  <nav class="nav-links mono">
+    <a href="#index" data-page="index" aria-current="page">Index</a>
+    <a href="#colours" data-page="colours">Colours</a>
+    <a href="#studio" data-page="studio">Studio</a>
+  </nav>
+  <a class="nav-cta" href="#colours">Order samples</a>
+</header>
+<main class="page">
+  <div>
+    <p class="kicker mono muted">Mineral paints · since 1987</p>
+    <h1 class="display page-title"><span class="line"><span>Paint that</span></span><span class="line"><span>remembers <em>the wall.</em></span></span></h1>
+    <p class="page-text">Lime, clay and earth pigments, mixed by hand in a former tannery outside Porto. Breathable, matte, and kind to old houses.</p>
+    <div class="chips"><i style="--c:#ff5b1f"></i><i style="--c:#e6a43c"></i><i style="--c:#d9c8a9"></i><i style="--c:#7d8a5f"></i><i style="--c:#26357a"></i></div>
+  </div>
+  <figure class="page-media"><img src="media/l04.jpg" alt="Abstract artwork, a coral disc on deep green"></figure>
+</main>
+<div class="demo-tag"><b>04</b> Layered curtain lift · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const curtain = document.querySelector('.curtain');
+const layers = [...curtain.querySelectorAll('.curtain-layer')].reverse();   // top (sheet) first
+const sheetName = curtain.querySelector('.sheet-name span');
+
+// The edge bends with speed: flat at rest, deepest mid-move (sin of the tween's time progress)
+function bendWith(layer) {
+  return function () {
+    const max = curtain.querySelector('.curtain-layer').offsetHeight - innerHeight;
+    layer.style.setProperty('--bend', Math.sin(Math.PI * this.progress()) * max + 'px');
+  };
+}
+
+function lift() {
+  curtain.classList.remove('is-covering');
+  const tl = gsap.timeline();
+  tl.to(sheetName, { yPercent: -110, duration: 0.45, ease: 'power3.in' })
+    .to(layers[0], { yPercent: -100, duration: 1.25, ease: 'power4.inOut', onUpdate: bendWith(layers[0]) }, 0.12);
+  layers.slice(1).forEach((layer, i) => {
+    tl.to(layer, { yPercent: -100, duration: 1.15, ease: 'power4.inOut', onUpdate: bendWith(layer) }, `<${i === 0 ? 0.35 : 0.08}`);
+  });
+  return tl;
+}
+
+function cover(label) {
+  curtain.classList.add('is-covering');
+  sheetName.textContent = label;
+  const tl = gsap.timeline();
+  [...layers].reverse().forEach((layer, i) => {   // bottom of the stack drops first, sheet lands last
+    tl.fromTo(layer, { yPercent: -100 }, { yPercent: 0, duration: 0.75, ease: 'power4.inOut', onUpdate: bendWith(layer) }, i * 0.06);
+  });
+  tl.fromTo(sheetName, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: 'expo.out' }, '-=0.25');
+  return tl;
+}
+
+/* ---------- demo pages ---------- */
+const PAGES = {
+  index: { n: '01', name: 'Index', kicker: 'Mineral paints · since 1987', title: ['Paint that', 'remembers <em>the wall.</em>'], text: 'Lime, clay and earth pigments, mixed by hand in a former tannery outside Porto. Breathable, matte, and kind to old houses.', img: 'media/l04.jpg' },
+  colours: { n: '02', name: 'Colours', kicker: '64 colours · 3 finishes', title: ['Sixty-four', 'colours, <em>no greys.</em>'], text: 'Every shade starts as a pigment you could hold in your hand. We grind, we test on lime, we wait a season, then we name it.', img: 'media/p04.jpg' },
+  studio: { n: '03', name: 'Studio', kicker: 'Porto · open Fridays', title: ['Come and', 'mix <em>your own.</em>'], text: 'Our mixing room opens to the public every Friday. Bring a chip from your wall and leave with a litre that matches it.', img: 'media/p16.jpg' },
+};
+let current = 'index';
+let busy = false;
+let pending = Promise.resolve();
+let stayCovered = false;   // demo only: autoplay's last click stops covered, so the loop restarts from the loader state
+const main = document.querySelector('.page');
+
+function render(key) {
+  const p = PAGES[key];
+  current = key;
+  main.querySelector('.kicker').textContent = p.kicker;
+  main.querySelector('.page-title').innerHTML = p.title.map((t) => `<span class="line"><span>${t}</span></span>`).join('');
+  main.querySelector('.page-text').textContent = p.text;
+  main.querySelector('.page-media img').src = p.img;
+  document.querySelectorAll('.nav-links a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.page === key));
+  curtain.querySelector('.sheet-count').textContent = `${p.n} / 03`;
+  scrollTo(0, 0);
+}
+
+function reveal() {
+  return gsap.timeline()
+    .fromTo('.page-title .line > span', { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.08 })
+    .fromTo('.page-media img', { scale: 1.2 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
+    .fromTo('.kicker, .page-text, .chips', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.06 }, 0.15);
+}
+
+function enter() {
+  // the hero starts while the last layers are still clearing
+  const tl = gsap.timeline();
+  tl.add(lift()).add(reveal(), '-=0.75');
+  return tl;
+}
+
+async function go(key) {
+  if (busy || key === current) return;
+  busy = true;
+  if (reduce) {
+    await gsap.to(main, { autoAlpha: 0, duration: 0.2 });
+    render(key);
+    await gsap.to(main, { autoAlpha: 1, duration: 0.3 });
+  } else {
+    await cover(PAGES[key].name);
+    render(key);
+    if (stayCovered) { busy = false; return; }
+    await gsap.delayedCall(0.15, () => {});
+    await enter();
+  }
+  busy = false;
+}
+
+document.querySelectorAll('[data-page]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pending = go(a.dataset.page); }));
+
+function startCovered(label) {
+  gsap.set(layers, { yPercent: 0, '--bend': '0px' });
+  gsap.set(sheetName, { yPercent: 0 });
+  curtain.classList.add('is-ready');   // the script works: cancel the CSS failsafe
+  sheetName.textContent = label;
+  gsap.set('.page-title .line > span', { yPercent: 110 });
+  gsap.set('.kicker, .page-text, .chips', { autoAlpha: 0 });
+  curtain.classList.add('is-covering');
+}
+
+if (reduce) {
+  curtain.remove();
+} else if (!Autoplay.enabled) {
+  startCovered('Ochre House');
+  document.fonts.ready.then(() => gsap.delayedCall(0.5, enter));
+}
+
+if (Autoplay.enabled && !reduce) {
+  // one seamless loop: covered -> lift -> visit Colours -> click home, which covers again
+  startCovered('Ochre House');
+  document.fonts.ready.then(() => Autoplay.loop(async () => {
+    Autoplay.cursor(false);
+    await Autoplay.wait(80);
+    await enter();
+    Autoplay.cursor(true);
+    await Autoplay.moveTo(0.5, 0.62, 10);
+    await Autoplay.hoverEl('.nav-links a[data-page="colours"]', 900);
+    await Autoplay.wait(250);
+    await Autoplay.click();
+    await pending;
+    await Autoplay.wait(400);
+    await Autoplay.hoverEl('.logo', 1000);
+    await Autoplay.wait(250);
+    stayCovered = true;
+    await Autoplay.click();
+    await pending;
+    stayCovered = false;
+  }));
+}
+</script>
+</body>
+</html>

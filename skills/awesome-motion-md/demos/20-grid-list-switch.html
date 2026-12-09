@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 · Grid to list switch · awesome-motion-md</title>
+<link rel="stylesheet" href="_shared/demo.css">
+<script src="_shared/autoplay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+<style>
+  /* ---------- page dressing ---------- */
+  .wrap { padding: 0 40px 60px; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; }
+  .brand { font-weight: 650; letter-spacing: -0.03em; font-size: 19px; }
+  .brand i { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+  .top nav { display: flex; gap: 28px; } .top nav a { text-decoration: none; }
+  .bar { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin: 12px 0 34px; }
+  .bar h1 { margin: 0; font-size: clamp(40px, 5.2vw, 72px); }
+  .bar h1 sup { font-family: var(--font-mono); font-size: 13px; font-weight: 400; letter-spacing: 0; vertical-align: top; margin-left: 6px; color: var(--muted); }
+  .tools { display: flex; gap: 12px; }
+  html:not(.js) .tools { display: none; }
+
+  /* segmented switch with a sliding pill */
+  .seg { position: relative; display: flex; padding: 4px; border-radius: 99px; background: var(--paper-2); }
+  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px 16px; border-radius: 99px;
+    font: 600 12px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: color 0.3s; }
+  .seg button[aria-pressed="true"] { color: var(--paper); }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .seg__pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 99px; background: var(--ink); transition: transform 0.5s var(--ease-out), width 0.5s var(--ease-out); }
+
+  /* ---------- effect: grid to list switch ---------- */
+  .gl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 20px; }
+  .gl-item a {
+    position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "thumb thumb" "title year" "meta year";
+    align-items: baseline; column-gap: 12px; color: inherit; text-decoration: none;
+  }
+  .gl-thumb { grid-area: thumb; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; margin-bottom: 12px; background: var(--paper-2); }
+  .gl-thumb img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s var(--ease-out); }
+  .gl-title { grid-area: title; justify-self: start; margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; white-space: nowrap; }
+  .gl-meta { grid-area: meta; justify-self: start; margin: 3px 0 0; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .gl-year { grid-area: year; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .gl-item a::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); opacity: 0; transition: opacity 0.2s; }
+  .gl-item a::after { content: "\2192"; position: absolute; right: 4px; top: 50%; translate: -12px -50%; opacity: 0; font-size: 20px; transition: opacity 0.3s, translate 0.4s var(--ease-out); }
+  .gl:not(.is-list) .gl-item a:is(:hover, .is-hover, :focus-visible) img { scale: 1.06; }
+
+  .gl.is-list { grid-template-columns: 1fr; gap: 0; }
+  .gl.is-list .gl-item a { grid-template-columns: 76px minmax(0, 1fr) 260px 90px; grid-template-areas: "thumb title meta year"; align-items: center; column-gap: 28px; padding: 9px 44px 9px 0; }
+  .gl.is-list .gl-thumb { margin: 0; border-radius: 4px; }
+  .gl.is-list .gl-title { font-size: 34px; letter-spacing: -0.04em; }
+  .gl.is-list .gl-meta { margin: 0; }
+  .gl.is-list .gl-year { justify-self: end; }
+  .gl.is-list .gl-item a::before { opacity: 1; transition: opacity 0.4s 0.5s; }
+  .gl.is-list .gl-item:last-child a { box-shadow: inset 0 -1px var(--line); }
+  .gl.is-list .gl-item a:is(:hover, .is-hover, :focus-visible)::after { opacity: 1; translate: 0 -50%; }
+  .gl-item a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 20px 40px; } .top nav a:not(:last-child) { display: none; }
+    .bar { flex-direction: column; align-items: start; margin-bottom: 24px; }
+    .tools { flex-wrap: wrap; }
+    .gl { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
+    .gl.is-list .gl-item a { grid-template-columns: 56px minmax(0, 1fr) 44px; grid-template-areas: "thumb title year"; column-gap: 14px; padding-right: 0; }
+    .gl.is-list .gl-title { font-size: 22px; }
+    .gl.is-list .gl-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">North <i>Office</i></div>
+      <nav class="mono"><a href="#">Work</a><a href="#">Studio</a><a href="#">Contact</a></nav>
+    </header>
+    <div class="bar">
+      <h1 class="display">Index<sup>08</sup></h1>
+      <div class="tools">
+        <div class="seg" data-group="view" role="group" aria-label="Layout">
+          <span class="seg__pill"></span>
+          <button type="button" data-value="grid" aria-pressed="true">Grid</button>
+          <button type="button" data-value="list" aria-pressed="false">List</button>
+        </div>
+        <div class="seg" data-group="sort" role="group" aria-label="Order">
+          <span class="seg__pill"></span>
+          <button type="button" data-value="date" aria-pressed="true">Date</button>
+          <button type="button" data-value="colour" aria-pressed="false">Colour</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="gl">
+      <li class="gl-item" data-hue="5"><a href="#pell"><div class="gl-thumb"><img src="media/l08.jpg" alt=""></div><h3 class="gl-title">Pell Optics</h3><p class="gl-meta">E-commerce</p><span class="gl-year">2026</span></a></li>
+      <li class="gl-item" data-hue="140"><a href="#lumen"><div class="gl-thumb"><img src="media/l01.jpg" alt=""></div><h3 class="gl-title">Lumen Baths</h3><p class="gl-meta">Wayfinding</p><span class="gl-year">2026</span></a></li>
+      <li class="gl-item" data-hue="230"><a href="#ferry"><div class="gl-thumb"><img src="media/l06.jpg" alt=""></div><h3 class="gl-title">Night Ferry</h3><p class="gl-meta">Record label</p><span class="gl-year">2025</span></a></li>
+      <li class="gl-item" data-hue="40"><a href="#vale"><div class="gl-thumb"><img src="media/l03.jpg" alt=""></div><h3 class="gl-title">Atelier Vale</h3><p class="gl-meta">Website, Art direction</p><span class="gl-year">2025</span></a></li>
+      <li class="gl-item" data-hue="-20"><a href="#tide"><div class="gl-thumb"><img src="media/l07.jpg" alt=""></div><h3 class="gl-title">Tidewater Press</h3><p class="gl-meta">Editorial design</p><span class="gl-year">2025</span></a></li>
+      <li class="gl-item" data-hue="180"><a href="#kiln"><div class="gl-thumb"><img src="media/l02.jpg" alt=""></div><h3 class="gl-title">Kiln Supply</h3><p class="gl-meta">Retail identity</p><span class="gl-year">2024</span></a></li>
+      <li class="gl-item" data-hue="105"><a href="#alder"><div class="gl-thumb"><img src="media/l05.jpg" alt=""></div><h3 class="gl-title">Alder School</h3><p class="gl-meta">Signage</p><span class="gl-year">2024</span></a></li>
+      <li class="gl-item" data-hue="160"><a href="#orra"><div class="gl-thumb"><img src="media/l04.jpg" alt=""></div><h3 class="gl-title">Orra Skin</h3><p class="gl-meta">Packaging</p><span class="gl-year">2024</span></a></li>
+    </ul>
+  </div>
+  <div class="demo-tag"><b>20</b> Grid to list switch · awesome-motion-md</div>
+
+<script>
+document.documentElement.classList.add('js');
+
+/* ---------- effect: grid to list switch ---------- */
+gsap.registerPlugin(Flip);
+const GridList = (() => {
+  const list = document.querySelector('.gl');
+  const items = [...list.children];
+  items.forEach((li, i) => { li.dataset.order = i; li.dataset.slot = i; });
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PARTS = '.gl-thumb, .gl-title, .gl-meta, .gl-year';
+  let flip;
+
+  // capture every part, change the layout, then let Flip animate from the old boxes
+  function morph(change) {
+    flip?.progress(1);
+    const state = Flip.getState(list.querySelectorAll(PARTS));
+    change();
+    if (reduceMotion) return;
+    flip = Flip.from(state, {
+      duration: 0.9, ease: 'power3.inOut', scale: true,
+      stagger: (i, el) => el.closest('.gl-item').dataset.slot * 0.03,   // per row, not per part
+    });
+  }
+  const setView = (view) => morph(() => list.classList.toggle('is-list', view === 'list'));
+  const setSort = (by) => morph(() => {
+    const sorted = [...items].sort((a, b) => (by === 'colour' ? a.dataset.hue - b.dataset.hue : a.dataset.order - b.dataset.order));
+    sorted.forEach((li, slot) => { li.dataset.slot = slot; list.appendChild(li); });
+  });
+  return { setView, setSort };
+})();
+
+/* ---------- page dressing: segmented switches ---------- */
+document.querySelectorAll('.seg').forEach((seg) => {
+  const pill = seg.querySelector('.seg__pill'), buttons = [...seg.querySelectorAll('button')];
+  const place = (b) => { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`; };
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', x === b));
+    place(b);
+    seg.dataset.group === 'view' ? GridList.setView(b.dataset.value) : GridList.setSort(b.dataset.value);
+  }));
+  const init = () => place(buttons.find((b) => b.getAttribute('aria-pressed') === 'true'));
+  init(); document.fonts?.ready.then(init);
+});
+
+/* ---------- autoplay showcase (README GIF) ---------- */
+if (window.Autoplay?.enabled) {
+  const A = Autoplay;
+  const press = async (sel, ms = 650) => { await A.hoverEl(sel, ms); await A.wait(120); await A.click(); };
+  A.loop(async () => {
+    await A.moveTo(0.6, 0.6, 250);
+    await press('[data-group="view"] [data-value="list"]', 600);
+    await A.wait(1300);
+    await press('[data-group="sort"] [data-value="colour"]', 650);
+    await A.wait(1400);
+    await press('[data-group="view"] [data-value="grid"]', 600);
+    await A.wait(1400);
+    await press('[data-group="sort"] [data-value="date"]', 600);
+    await A.wait(1500);
+  }, { reset: async () => {
+    const off = [...document.querySelectorAll('[data-value="grid"], [data-value="date"]')].filter((b) => b.getAttribute('aria-pressed') !== 'true');
+    off.forEach((b) => b.click());
+    if (off.length) await A.wait(1200);
+  } });
+}
+</script>
+</body>
+</html>

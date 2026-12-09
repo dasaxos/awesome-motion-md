@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 Blur-in words · awesome-motion-md</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="_shared/demo.css">
+<style>
+  /* ---------- effect: blur-in words ---------- */
+  .js [data-blur] { visibility: hidden; animation: blur-failsafe 0s 3s forwards; }   /* shown by JS right after splitting */
+  @keyframes blur-failsafe { to { visibility: visible; } }
+  .blur-char, .swap-char { display: inline-block; }
+  .swap { display: inline-block; white-space: nowrap; color: var(--accent); }
+
+  /* ---------- page dressing ---------- */
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 24px 4vw; }
+  .nav b { font-family: var(--font-serif); font-weight: 400; font-size: 26px; letter-spacing: -0.01em; }
+  .nav nav { display: flex; gap: 28px; }
+  .nav a { text-decoration: none; }
+  .hero { min-height: calc(100vh - 78px); display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 4vw; align-items: end; padding: 4vh 4vw 8vh; }
+  .hero h1 { font-size: clamp(48px, 7.6vw, 128px); margin: 0 0 4vh; }
+  .hero h1 .swap { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .hero-sub { display: flex; gap: 4vw; align-items: flex-end; }
+  .hero-sub p { max-width: 34ch; margin: 0; font-size: 18px; color: var(--muted); }
+  .btn { flex: none; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 99px; }
+  .hero figure { margin: 0; height: 76vh; border-radius: 6px; overflow: hidden; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; }
+  .statement { padding: 22vh 4vw 18vh; }
+  .statement p { font-size: clamp(30px, 4.1vw, 68px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 500; margin: 0; max-width: 22ch; }
+  .statement em { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
+  .rooms { padding: 4vh 4vw 20vh; }
+  .room { display: grid; grid-template-columns: 0.4fr 1.6fr 1fr 0.6fr; gap: 2vw; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); font-size: clamp(18px, 1.7vw, 26px); letter-spacing: -0.02em; }
+  .room:last-child { border-bottom: 1px solid var(--line); }
+  .room .mono { font-size: 12px; }
+  .room b { font-weight: 500; }
+  .room span:last-child { text-align: right; }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero figure { height: 40vh; order: -1; }
+    .hero-sub { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .room { grid-template-columns: 1fr auto; row-gap: 4px; }
+    .room .mono { display: none; }
+    .room span.muted { grid-row: 2; font-size: 15px; }
+    .room span:last-child { grid-column: 2; grid-row: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="nav"><b>Aster Hotel</b><nav class="mono"><a href="#rooms">Rooms</a><a href="#rooms">Kitchen</a><a href="#rooms">Book</a></nav></header>
+<main>
+  <section class="hero">
+    <div>
+      <h1 class="display"><span data-blur="chars">Fourteen rooms for</span> <span class="swap" aria-live="off">nothing.</span></h1>
+      <div class="hero-sub">
+        <p data-blur="words">A small hotel above the lake at Sils. No televisions, thick walls, a wood stove in every room and breakfast until noon.</p>
+        <a class="btn" href="#rooms">Check dates</a>
+      </div>
+    </div>
+    <figure><img data-blur="image" src="media/p11.jpg" alt="Soft abstract artwork in blue and ochre"></figure>
+  </section>
+
+  <section class="statement">
+    <p class="mono muted" style="font-size:12px;letter-spacing:.02em;margin-bottom:5vh">The house</p>
+    <p data-blur="words">We took the clocks out of the rooms in 2019. Guests still ask what time breakfast ends. The answer is <em>whenever you come downstairs.</em></p>
+  </section>
+
+  <section class="rooms" id="rooms">
+    <div class="room" data-blur="row"><span class="mono muted">01</span><b>Lake room</b><span class="muted">2 guests · stove</span><span>from 240</span></div>
+    <div class="room" data-blur="row"><span class="mono muted">02</span><b>Larch suite</b><span class="muted">2 to 3 guests · bath</span><span>from 320</span></div>
+    <div class="room" data-blur="row"><span class="mono muted">03</span><b>Attic</b><span class="muted">2 guests · skylight</span><span>from 210</span></div>
+  </section>
+</main>
+<div class="demo-tag"><b>07</b> Blur-in words · awesome-motion-md</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="_shared/autoplay.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger, SplitText);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((t) => lenis.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+window.lenis = lenis;
+
+// sharp end state, then drop the filter so nothing stays on a filter layer
+const SHARP = { filter: 'blur(0px)', opacity: 1, y: 0, yPercent: 0, clearProps: 'filter' };
+const heroTweens = [];    // demo only: kept so the autoplay loop can replay the hero
+const keep = (el, tween) => (el.closest('.hero') && heroTweens.push(tween), tween);
+const onScroll = (el) => (el.closest('.hero') ? {} : {
+  scrollTrigger: { trigger: el, start: 'top 82%', toggleActions: 'play none none reset' },
+});
+
+const builders = {
+  // per character: rise ~0.3em, blur 8px -> 0, left to right
+  chars: (el, delay) => SplitText.create(el, {
+    type: 'words,chars', charsClass: 'blur-char', autoSplit: true,
+    onSplit: (self) => keep(el, gsap.fromTo(self.chars, { filter: 'blur(8px)', opacity: 0, yPercent: 30 },
+      { ...SHARP, duration: 0.7, ease: 'power3.out', stagger: 0.03, delay, ...onScroll(el) })),
+  }),
+  // per word: blur 10px -> 0, no movement, like a lens pulling focus
+  words: (el, delay) => SplitText.create(el, {
+    type: 'words', autoSplit: true,
+    onSplit: (self) => keep(el, gsap.fromTo(self.words, { filter: 'blur(10px)', opacity: 0 },
+      { ...SHARP, duration: 0.87, ease: 'power2.out', stagger: 0.02, delay, ...onScroll(el) })),
+  }),
+  // rows and labels: blur 8px plus a small rise
+  row: (el) => gsap.fromTo(el, { filter: 'blur(8px)', opacity: 0, y: 24 },
+    { ...SHARP, duration: 0.8, ease: 'power2.out', delay: 0.05 * [...el.parentNode.children].indexOf(el), ...onScroll(el) }),
+  image: (el) => keep(el, gsap.fromTo(el, { filter: 'blur(24px)', scale: 1.08 },
+    { filter: 'blur(0px)', scale: 1, duration: 1.6, ease: 'power2.out', clearProps: 'filter' })),
+};
+
+/* ---- one word that swaps: letters blur out in random order, the next word blurs in ---- */
+const swap = document.querySelector('.swap');
+const WORDS = ['nothing.', 'reading.', 'the view.', 'sleeping in.'];
+let wordIndex = 0;
+let swapRun = 0;          // bumps on replay so an in-flight swap can't write over the new word
+function setWord(word) {
+  swap.innerHTML = [...word].map((c) => `<span class="swap-char">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  return swap.querySelectorAll('.swap-char');
+}
+function swapIn(chars, delay = 0) {
+  return gsap.fromTo(chars, { filter: 'blur(8px)', opacity: 0, yPercent: 20 },
+    { ...SHARP, duration: 0.7, ease: 'power3.out', delay, stagger: { each: 0.045, from: 'random' } });
+}
+async function swapNext() {
+  const run = swapRun;
+  await gsap.to(swap.querySelectorAll('.swap-char'), {
+    filter: 'blur(8px)', opacity: 0, duration: 0.5, ease: 'power2.in', stagger: { each: 0.04, from: 'random' },
+  });
+  if (run !== swapRun) return;
+  wordIndex = (wordIndex + 1) % WORDS.length;
+  await swapIn(setWord(WORDS[wordIndex]));
+}
+let swapTimer;
+function startSwapLoop() {
+  clearInterval(swapTimer);
+  swapTimer = setInterval(swapNext, 2800);
+}
+
+function playHero() {
+  swapRun++;
+  gsap.killTweensOf(swap.querySelectorAll('.swap-char'));
+  wordIndex = 0;
+  swapIn(setWord(WORDS[0]), 0.75);
+  startSwapLoop();
+}
+
+document.fonts.ready.then(() => {
+  document.querySelectorAll('[data-blur]').forEach((el) => {
+    gsap.set(el, { visibility: 'visible' });
+    if (reduce) return;
+    const kind = el.dataset.blur;
+    const delay = el.closest('.hero-sub') ? 0.9 : 0.1;
+    builders[kind](el, delay);
+  });
+  if (!reduce) playHero();
+  ScrollTrigger.refresh();
+  if (Autoplay.enabled && !reduce) runShowcase();
+});
+
+function runShowcase() {
+  Autoplay.cursor(false);
+  Autoplay.loop(async () => {
+    await Autoplay.wait(3600);
+    await Autoplay.scrollTo('.statement', 1300);
+    await Autoplay.wait(2300);
+    await Autoplay.scrollTo('#rooms', 1100);
+    await Autoplay.wait(1500);
+    lenis.scrollTo(0, { immediate: true, force: true });
+    ScrollTrigger.update();
+    heroTweens.forEach((t) => t.restart(true));
+    playHero();
+  });
+}
+</script>
+</body>
+</html>
