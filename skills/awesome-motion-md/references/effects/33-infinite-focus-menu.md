@@ -53,6 +53,8 @@ Rows are absolutely placed around the centre line every frame. The list is clone
 ### CSS
 ```css
 :root { --fm-ink: #111; --fm-accent: #ff5b1f; --fm-line: rgba(17, 17, 17, .14); --fm-row: clamp(56px, 13vh, 104px); }
+/* On phones, size rows by width so the longest name fits on one line */
+@media (max-width: 720px) { :root { --fm-row: clamp(40px, 11vw, 72px); } }
 .focus-menu { position: relative; height: 100vh; overflow: hidden; cursor: grab; touch-action: none;
   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .focus-menu__row { position: absolute; left: 0; top: 50%; height: var(--fm-row); margin-top: calc(var(--fm-row) / -2);
@@ -195,6 +197,7 @@ focusMenu(document.querySelector('[data-focus-menu]'), (row, dir) => {
 - Moving the list by raw `deltaY`. Trackpads fire dozens of small events and a mouse wheel fires 100 px jumps, so the list either crawls or skips rows; clamp to one row per event and snap when the input stops.
 - Too few clones. A gap opens at the top or bottom on tall screens; compute copies from the viewport height on every resize.
 - Animating `top` or `margin` per row. Use one `translate3d` per row.
+- Sizing rows by viewport height alone. On a tall phone the names run off the right edge; size them by width below 720px.
 - Swapping the preview on every intermediate row while flicking fast. Keep a short stack (3 images) and remove the oldest, or wait until the list settles.
 - Forgetting that the rows are links. A mouse drag that starts on an `<a>` turns into the browser's native link drag, which fires `pointercancel` and freezes the list; block `dragstart` and set `-webkit-user-drag: none`.
 

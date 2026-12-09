@@ -43,6 +43,7 @@
   .hint { position: fixed; right: clamp(16px, 3vw, 36px); bottom: 14px; font: 11px var(--font-mono); text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
 
   @media (max-width: 720px) {
+    :root { --fm-row: clamp(40px, 11vw, 72px); } /* size rows by width on phones so long names fit */
     .index { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 0; }
     .preview { position: fixed; right: 16px; top: 64px; width: 30vw; }
     .preview__meta { display: none; }
